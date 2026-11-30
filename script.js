@@ -379,7 +379,7 @@ form.addEventListener("submit", (e) => {
     } else {
       mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
     }
-    mostrarFeedbackTransacao(transacao);
+
   } catch (error) {
     transacoes.pop();
     console.error("Não foi possível salvar a transação neste aparelho.", error);
