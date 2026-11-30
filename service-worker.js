@@ -1,4 +1,4 @@
-const CACHE_NAME = "fino-app-v7";
+const CACHE_NAME = "fino-app-v8";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -7,9 +7,6 @@ const APP_FILES = [
   "./extras.js",
   "./pwa.js",
   "./manifest.webmanifest",
-  "./icons/icon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
