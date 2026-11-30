@@ -46,6 +46,39 @@ selectBanco.addEventListener("change", () => {
 const moeda = (n) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+const GIF_FEEDBACK = {"normal":"https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif","alto":"https://media.tumblr.com/tumblr_m5h0f2Mga01r36t23.gif","positivo":"https://www.cuponomia.com.br/blog/wp-content/uploads/2016/05/gif_julius2.gif"};
+let timerFeedbackGif = null;
+function mostrarFeedbackTransacao(transacao) {
+  const painel = document.getElementById("feedbackGif");
+  const imagem = document.getElementById("feedbackGifImage");
+  const mensagem = document.getElementById("feedbackGifMessage");
+  if (!painel || !imagem || !mensagem) return;
+  const mes = transacao.data.slice(0, 7);
+  const itensMes = transacoes.filter((item) => item.data.startsWith(mes));
+  const extras = itensMes.filter((item) => item.tipo === "receita").reduce((soma, item) => soma + Number(item.valor || 0), 0);
+  const despesas = itensMes.filter((item) => item.tipo === "despesa").reduce((soma, item) => soma + Number(item.valor || 0), 0);
+  const saldoFinal = renda + extras - despesas;
+  const valorAlto = transacao.tipo === "despesa" && (transacao.valor >= 1000 || (transacao.valor >= 300 && transacao.valor >= renda * 0.25));
+  let url = GIF_FEEDBACK.normal;
+  let texto = "Anotado! Cada detalhe ajuda a cuidar melhor do seu dinheiro.";
+  if (valorAlto) { url = GIF_FEEDBACK.alto; texto = "Opa! Esse valor merece uma olhada no orçamento."; }
+  else if (saldoFinal >= 0) { url = GIF_FEEDBACK.positivo; texto = "Fechando no positivo! Continue acompanhando seu orçamento."; }
+  if (timerFeedbackGif) window.clearTimeout(timerFeedbackGif);
+  imagem.alt = texto; imagem.src = url; mensagem.textContent = texto;
+  painel.hidden = false; painel.classList.remove("is-visible");
+  requestAnimationFrame(() => painel.classList.add("is-visible"));
+  timerFeedbackGif = window.setTimeout(fecharFeedbackGif, 4300);
+}
+function fecharFeedbackGif() {
+  const painel = document.getElementById("feedbackGif");
+  if (!painel) return;
+  painel.classList.remove("is-visible");
+  window.setTimeout(() => { painel.hidden = true; }, 220);
+  if (timerFeedbackGif) window.clearTimeout(timerFeedbackGif);
+  timerFeedbackGif = null;
+}
+
+
 function carregarTransacoes() {
   try {
     const salvas = JSON.parse(localStorage.getItem(CHAVE)) || [];
@@ -296,6 +329,11 @@ setup.addEventListener("cancel", (e) => {
   if (!(renda > 0)) e.preventDefault();
 });
 
+document.getElementById("feedbackGif")?.querySelector(".gif-feedback-close")?.addEventListener("click", fecharFeedbackGif);
+document.getElementById("feedbackGif")?.addEventListener("click", (event) => {
+  if (event.target.id === "feedbackGif") fecharFeedbackGif();
+});
+
 // Data de hoje e mês atual como padrão
 const hoje = new Date().toISOString().slice(0, 10);
 campoData.value = hoje;
@@ -341,6 +379,7 @@ form.addEventListener("submit", (e) => {
     } else {
       mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
     }
+    mostrarFeedbackTransacao(transacao);
   } catch (error) {
     transacoes.pop();
     console.error("Não foi possível salvar a transação neste aparelho.", error);
