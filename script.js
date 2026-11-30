@@ -444,6 +444,12 @@ form.addEventListener("submit", (e) => {
     salvarTransacoes();
     form.reset();
     campoData.value = hoje;
+    selectedDateLabel.textContent = dataLegivel(hoje);
+    document.querySelectorAll(".type-option").forEach((botao) => {
+      const ativo = botao.dataset.type === tipoSelect.value;
+      botao.classList.toggle("is-active", ativo);
+      botao.setAttribute("aria-pressed", String(ativo));
+    });
     campoOutroBanco.hidden = true;
     outroBancoInput.required = false;
     limparErro(appError);
