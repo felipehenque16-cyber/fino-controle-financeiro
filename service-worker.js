@@ -1,4 +1,4 @@
-const CACHE_NAME = "fino-app-v8";
+const CACHE_NAME = "fino-app-v9";
 const APP_FILES = [
   "./",
   "./index.html",
