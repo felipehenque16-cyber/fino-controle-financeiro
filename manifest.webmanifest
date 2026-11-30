@@ -10,16 +10,10 @@
   "theme_color": "#f5f6f2",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif",
+      "sizes": "any",
+      "type": "image/jpeg",
       "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
     }
   ]
 }
