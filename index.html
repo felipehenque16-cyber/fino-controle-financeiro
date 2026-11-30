@@ -310,6 +310,11 @@
       <button id="confirmReaction" class="reaction-confirm" type="button">Continuar</button>
     </dialog>
 
+    <div id="feedbackGif" class="gif-feedback" role="status" aria-live="polite" hidden>
+      <button class="gif-feedback-close" type="button" aria-label="Fechar mensagem">×</button>
+      <div class="gif-feedback-card"><img id="feedbackGifImage" alt="" loading="eager"><p id="feedbackGifMessage">Movimentação registrada!</p></div>
+    </div>
+
     <footer class="app-footer"><span>Feito para cuidar melhor do que importa.</span><span>fino<span class="brand-dot">.</span></span></footer>
     <section id="printReport" class="print-report" aria-label="Relatório financeiro" hidden>
       <header class="print-report-header"><div><p class="eyebrow">FINO · CONTROLE FINANCEIRO</p><h1>Relatório financeiro</h1><p id="printPeriod"></p></div><span class="print-brand">fino.</span></header>
