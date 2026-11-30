@@ -225,6 +225,30 @@ document.getElementById("formCategorias").addEventListener("submit", (e) => {
 
 renderOpcoesCategoria();
 
+const reactionDialog = document.getElementById("reactionDialog");
+const reactionGif = document.getElementById("reactionGif");
+const reactionTitle = document.getElementById("reactionTitle");
+const reactionDescription = document.getElementById("reactionDescription");
+
+function mostrarReacao(src, titulo, descricao, alt) {
+  reactionGif.src = src;
+  reactionGif.alt = alt;
+  reactionTitle.textContent = titulo;
+  reactionDescription.textContent = descricao;
+  if (!reactionDialog.open) reactionDialog.showModal();
+}
+
+function fecharReacao() {
+  if (reactionDialog.open) reactionDialog.close();
+}
+
+document.getElementById("closeReaction").addEventListener("click", fecharReacao);
+document.getElementById("confirmReaction").addEventListener("click", fecharReacao);
+reactionDialog.addEventListener("click", (event) => {
+  if (event.target === reactionDialog) fecharReacao();
+});
+reactionDialog.addEventListener("close", () => reactionGif.removeAttribute("src"));
+
 function limparErro(elemento) {
   elemento.textContent = "";
   elemento.hidden = true;
@@ -289,6 +313,11 @@ form.addEventListener("submit", (e) => {
     banco: selectBanco.value === "Outro" ? outroBancoInput.value.trim() : selectBanco.value,
     data: campoData.value,
   };
+  const mesLancamento = transacao.data.slice(0, 7);
+  const anterioresDoMes = transacoes.filter((item) => item.data.startsWith(mesLancamento));
+  const saldoAntes = renda
+    + anterioresDoMes.filter((item) => item.tipo === "receita").reduce((s, item) => s + Number(item.valor || 0), 0)
+    - anterioresDoMes.filter((item) => item.tipo === "despesa").reduce((s, item) => s + Number(item.valor || 0), 0);
   transacoes.push(transacao);
 
   try {
@@ -299,6 +328,19 @@ form.addEventListener("submit", (e) => {
     outroBancoInput.required = false;
     limparErro(appError);
     render();
+
+    const doMes = transacoes.filter((item) => item.data.startsWith(mesLancamento));
+    const saldoDepois = renda
+      + doMes.filter((item) => item.tipo === "receita").reduce((s, item) => s + Number(item.valor || 0), 0)
+      - doMes.filter((item) => item.tipo === "despesa").reduce((s, item) => s + Number(item.valor || 0), 0);
+
+    if (transacao.valor >= 1000) {
+      mostrarReacao("https://media.tumblr.com/tumblr_m5h0f2Mga01r36t23.gif", "Valor alto registrado", "Opa! Esse valor merece uma conferida no orçamento.", "Reação ao registrar um lançamento de R$ 1.000,00 ou mais.");
+    } else if (transacao.tipo === "receita" && saldoAntes <= 0 && saldoDepois > 0) {
+      mostrarReacao("https://www.cuponomia.com.br/blog/wp-content/uploads/2016/05/gif_julius2.gif", "Saldo no positivo!", "Aí sim! Seu saldo voltou para o positivo.", "Seu saldo passou de zero para um valor positivo.");
+    } else {
+      mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
+    }
   } catch (error) {
     transacoes.pop();
     console.error("Não foi possível salvar a transação neste aparelho.", error);
