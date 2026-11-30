@@ -43,6 +43,87 @@ selectBanco.addEventListener("change", () => {
   if (!outro) outroBancoInput.value = "";
 });
 
+const tipoSelect = document.getElementById("tipo");
+document.querySelectorAll(".type-option").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    tipoSelect.value = botao.dataset.type;
+    document.querySelectorAll(".type-option").forEach((item) => {
+      const ativo = item === botao;
+      item.classList.toggle("is-active", ativo);
+      item.setAttribute("aria-pressed", String(ativo));
+    });
+  });
+});
+
+const dateTrigger = document.getElementById("datePickerTrigger");
+const calendarPopover = document.getElementById("calendarPopover");
+const calendarTitle = document.getElementById("calendarMonthTitle");
+const calendarDays = document.getElementById("calendarDays");
+const selectedDateLabel = document.getElementById("selectedDateLabel");
+let calendarMonth = new Date();
+calendarMonth.setDate(1);
+const dataLocalISO = (date) => date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+const dataLegivel = (iso) => {
+  if (!iso) return "Selecionar data";
+  const [ano,mes,dia] = iso.split("-").map(Number);
+  return new Date(ano,mes-1,dia).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+};
+function renderCalendario() {
+  const ano=calendarMonth.getFullYear(), mes=calendarMonth.getMonth();
+  calendarTitle.textContent=calendarMonth.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  calendarDays.replaceChildren();
+  const primeiro=new Date(ano,mes,1);
+  const inicio=(primeiro.getDay()+6)%7;
+  const total=new Date(ano,mes+1,0).getDate();
+  const anterior=new Date(ano,mes,0).getDate();
+  const selecionada=campoData.value;
+  const hojeISO=dataLocalISO(new Date());
+  for(let i=0;i<42;i++){
+    const numero=i-inicio+1;
+    const data=new Date(ano,mes,numero);
+    const iso=dataLocalISO(data);
+    const dia=document.createElement("button");
+    dia.type="button";
+    dia.className="calendar-day";
+    dia.textContent=String(numero<=0?anterior+numero:numero>total?numero-total:numero);
+    if(numero<=0||numero>total) dia.classList.add("is-outside");
+    if(iso===selecionada) dia.classList.add("is-selected");
+    if(iso===hojeISO) dia.classList.add("is-today");
+    dia.dataset.calendarDate=iso;
+    dia.setAttribute("aria-label",data.toLocaleDateString("pt-BR",{dateStyle:"full"}));
+    if(iso===selecionada) dia.setAttribute("aria-pressed","true");
+    calendarDays.append(dia);
+  }
+}
+function abrirCalendario() {
+  const [ano,mes]=campoData.value?campoData.value.split("-").map(Number):[new Date().getFullYear(),new Date().getMonth()+1];
+  calendarMonth=new Date(ano,mes-1,1);
+  renderCalendario();
+  calendarPopover.hidden=false;
+  dateTrigger.setAttribute("aria-expanded","true");
+}
+function fecharCalendario() {
+  calendarPopover.hidden=true;
+  dateTrigger.setAttribute("aria-expanded","false");
+}
+dateTrigger.addEventListener("click",()=>calendarPopover.hidden?abrirCalendario():fecharCalendario());
+calendarPopover.addEventListener("click",(event)=>{
+  const shift=event.target.closest("[data-calendar-shift]");
+  const day=event.target.closest("[data-calendar-date]");
+  const quick=event.target.closest("[data-calendar-quick]");
+  if(shift){calendarMonth.setMonth(calendarMonth.getMonth()+Number(shift.dataset.calendarShift));renderCalendario();return;}
+  if(day){campoData.value=day.dataset.calendarDate;selectedDateLabel.textContent=dataLegivel(campoData.value);campoData.dispatchEvent(new Event("change",{bubbles:true}));fecharCalendario();return;}
+  if(quick){
+    const date=new Date();if(quick.dataset.calendarQuick==="yesterday")date.setDate(date.getDate()-1);
+    campoData.value=dataLocalISO(date);selectedDateLabel.textContent=dataLegivel(campoData.value);
+    calendarMonth=new Date(date.getFullYear(),date.getMonth(),1);renderCalendario();fecharCalendario();
+  }
+});
+document.addEventListener("click",(event)=>{
+  if(!event.target.closest(".date-picker-wrap")&&!calendarPopover.hidden) fecharCalendario();
+});
+campoData.addEventListener("change",()=>{selectedDateLabel.textContent=dataLegivel(campoData.value);if(!calendarPopover.hidden)renderCalendario();});
+
 const moeda = (n) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -335,8 +416,9 @@ document.getElementById("feedbackGif")?.addEventListener("click", (event) => {
 });
 
 // Data de hoje e mês atual como padrão
-const hoje = new Date().toISOString().slice(0, 10);
+const hoje = dataLocalISO(new Date());
 campoData.value = hoje;
+selectedDateLabel.textContent = dataLegivel(hoje);
 filtroMes.value = hoje.slice(0, 7);
 
 // ---------- Ações ----------
