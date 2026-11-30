@@ -336,7 +336,7 @@ form.addEventListener("submit", (e) => {
 
     if (transacao.valor >= 1000) {
       mostrarReacao("https://media.tumblr.com/tumblr_m5h0f2Mga01r36t23.gif", "Valor alto registrado", "Opa! Esse valor merece uma conferida no orçamento.", "Reação ao registrar um lançamento de R$ 1.000,00 ou mais.");
-    } else if (transacao.tipo === "receita" && saldoAntes <= 0 && saldoDepois > 0) {
+    } else if (saldoDepois > 0) {
       mostrarReacao("https://www.cuponomia.com.br/blog/wp-content/uploads/2016/05/gif_julius2.gif", "Saldo no positivo!", "Aí sim! Seu saldo voltou para o positivo.", "Seu saldo passou de zero para um valor positivo.");
     } else {
       mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
