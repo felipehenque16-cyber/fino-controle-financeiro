@@ -608,3 +608,21 @@ form#form { grid-template-columns:1.45fr .85fr .9fr 1fr 1.15fr 1fr auto; }
   .insight-side > div { padding:8px 10px; border-left:0; border:1px solid #edf0e9; border-radius:9px; }
   .recurring-form { grid-template-columns:1fr 1fr; }
 }
+
+
+/* Reações em GIF após registrar movimentações */
+.reaction-dialog {
+  position: fixed; width: min(420px, calc(100% - 30px)); max-width: none;
+  max-height: calc(100dvh - 30px); margin: auto; padding: 30px 26px 25px;
+  overflow: auto; border: 1px solid var(--border); border-radius: 24px;
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 28px 90px rgb(18 37 25 / 25%); text-align: center;
+}
+.reaction-dialog[open] { animation: dialog-enter .22s ease-out; }
+.reaction-dialog::backdrop { background: rgb(20 31 24 / 58%); backdrop-filter: blur(5px); }
+.reaction-dialog h2 { margin: 0 22px 17px; font-size: 1.25rem; }
+.reaction-dialog img { display: block; width: 100%; max-width: 310px; max-height: 290px; margin: 0 auto 14px; border-radius: 14px; object-fit: contain; background: #f5f6f2; }
+.reaction-dialog .dialog-description { margin: 0 auto 19px; }
+.reaction-close { position: absolute; top: 10px; right: 13px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f1f3ee; color: #657168; font-size: 1.35rem; }
+.reaction-confirm { min-height: 43px; padding: 0 23px; border: 0; border-radius: 11px; background: var(--accent-dark); color: #fff; font-size: .82rem; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .reaction-dialog[open] { animation: none; } }
