@@ -643,3 +643,137 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .gif-feedback-close { position:absolute; z-index:2; top:calc(50% - 205px); right:max(12px,calc((100vw - 390px)/2 - 2px)); display:grid; width:36px; height:36px; place-items:center; border:1px solid rgb(255 255 255 / 55%); border-radius:50%; background:#fff; color:#38543d; font-size:1.5rem; line-height:1; box-shadow:0 4px 14px rgb(0 0 0 / 14%); }
 @media(max-width:480px) { .gif-feedback { padding:18px; } .gif-feedback-card { width:min(100%,340px); padding:11px 11px 15px; } .gif-feedback-card img { max-height:290px; } .gif-feedback-close { top:calc(50% - 180px); right:calc(50% - 180px); } }
 @media(prefers-reduced-motion:reduce) { .gif-feedback,.gif-feedback-card { transition:none; } }
+
+
+/* FINO · redesign verde sofisticado */
+:root {
+  --bg:#f2f5ef;
+  --surface:#ffffff;
+  --text:#1d3025;
+  --muted:#78857b;
+  --border:#e4eae1;
+  --accent:#dce9ce;
+  --accent-dark:#244533;
+  --green:#527b5d;
+  --red:#bd665b;
+  --shadow:0 12px 34px rgb(31 54 39 / 5%);
+}
+body {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgb(213 229 199 / 42%),transparent 27rem),
+    linear-gradient(180deg,#f5f7f2 0%,#eff3ec 100%);
+}
+.app { max-width:1180px; padding:30px clamp(18px,3.2vw,42px) 28px; }
+.app-header { min-height:42px; }
+.brand { gap:10px; font-size:1.48rem; letter-spacing:-1.35px; }
+.app-header .brand-mark {
+  width:38px;height:38px;border-radius:13px;
+  background:linear-gradient(145deg,#315b40,#1e3c2c);
+  color:#f4f8ef;font:800 1.35rem "Manrope",sans-serif;
+  box-shadow:0 5px 14px rgb(35 69 51 / 18%);
+}
+.brand-dot { color:#88a96f; }
+.header-note { color:#738276;font-size:.76rem; }
+.status-dot { background:#789b65;box-shadow:0 0 0 4px rgb(120 155 101 / 13%); }
+.intro {
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:220px;margin:34px 0 20px;padding:38px 42px;
+  align-items:center;border:1px solid #284a36;border-radius:25px;
+  background:linear-gradient(118deg,#203e2d 0%,#2e543c 58%,#456748 100%);
+  box-shadow:0 18px 38px rgb(32 62 45 / 13%);
+}
+.intro::after {
+  position:absolute;z-index:-1;right:-68px;bottom:-190px;width:420px;height:420px;
+  border:1px solid rgb(231 241 222 / 12%);border-radius:50%;
+  box-shadow:0 0 0 34px rgb(231 241 222 / 4%),0 0 0 72px rgb(231 241 222 / 3%);
+  content:"";
+}
+.intro .eyebrow { color:#c3d5b4;font-size:.62rem;letter-spacing:1.8px; }
+.intro h1 { color:#fff;font-size:clamp(2.1rem,4.2vw,3.25rem);letter-spacing:-2.1px; }
+.intro h1 span { color:#c9dfae; }
+.intro-copy { z-index:1;max-width:290px;color:#d6e1d5;font-size:.86rem;line-height:1.75; }
+.resumo { gap:15px;margin-bottom:17px; }
+.card,.painel {
+  border:1px solid #e3e9e0;border-radius:17px;
+  background:rgb(255 255 255 / 96%);box-shadow:0 8px 26px rgb(31 54 39 / 4%);
+}
+.card { min-height:139px;padding:21px 22px;gap:11px; }
+.card-label { color:#718076;font-size:.77rem; }
+.metric-icon { width:30px;height:30px;border-radius:10px; }
+.income-icon { background:#edf4e7;color:#527b5d; }
+.expense-icon { background:#f9eeeb;color:#b76659; }
+.balance-icon { background:rgb(255 255 255 / 12%);color:#d8e8c8; }
+.card strong { font-size:1.62rem;letter-spacing:-.9px; }
+.card-caption { color:#929d93;font-size:.7rem; }
+.balance-card {
+  border-color:#244533;
+  background:linear-gradient(145deg,#294b37,#1e3b2b);
+  box-shadow:0 12px 25px rgb(35 69 51 / 13%);
+}
+.balance-card .card-label { color:#d3dfd2; }
+.balance-card .card-caption { color:#b2c4b2; }
+.month-insight-panel { border-color:#e2e9df;background:#fbfcfa; }
+.month-insight-heading h2 { color:#263d2e; }
+.insight-spark { background:#edf3e8;color:#5c805d; }
+.insight-message p { color:#5e6d62; }
+.spending-panel { padding:21px 23px 22px; }
+.spending-heading h2,.section-heading h2,.topo h2 { color:#263b2d; }
+.barra-fundo { height:10px;background:#e9eee6; }
+.barra-fill { background:linear-gradient(90deg,#779b65,#a6bd82); }
+.transaction-panel { border-color:#dfe8dc; }
+.transaction-panel .heading-mark { background:#edf3e8;color:#547953; }
+.field > span { color:#647368; }
+input,select {
+  border-color:#e1e8df;border-radius:10px;background:#fbfcfa;color:#273a2d;
+}
+input:focus,select:focus { border-color:#86a779;box-shadow:0 0 0 3px rgb(116 153 100 / 15%); }
+form#form button,.form-renda button,.category-dialog-actions button,.add-category-row button {
+  border-radius:10px;background:#294b37;color:#fff;
+}
+form#form button:hover,.form-renda button:hover,.category-dialog-actions button:hover,.add-category-row button:hover {
+  background:#365d43;
+}
+.detail-grid { gap:17px; }
+.detail-grid .painel { box-shadow:0 8px 26px rgb(31 54 39 / 4%); }
+#filtroMes { border-color:#e3e9e0;background:#fbfcfa; }
+li { border-bottom-color:#edf1eb; }
+.info > span { color:#304536; }
+.info small { color:#8a968c; }
+.recurring-panel,.budget-guide-panel { border-color:#e1e9dd;background:#fff; }
+.recurring-icon { background:#edf4e8;color:#547953; }
+.recurring-launch { border-color:#dce8d5;background:#eff5e9;color:#416744; }
+.recurring-launch:hover:not(:disabled) { background:#e4efdc; }
+.recurring-delete:hover { border-color:#e8d9d4;background:#fbf1ee; }
+.budget-guide-summary-icon { background:#edf4e8;color:#547953; }
+.budget-reality-card::before { background:#91ad78; }
+.budget-month-check { background:#f5f8f2;border-color:#e5ecdf; }
+.app-footer { margin-top:20px;color:#89958b; }
+.app-footer > span:last-child { color:#385941; }
+.install-app { border-radius:10px;background:#294b37; }
+.install-app:hover { background:#365d43; }
+.reaction-dialog {
+  border-color:#dfe8dc;border-radius:22px;
+  box-shadow:0 28px 90px rgb(20 43 29 / 28%);
+}
+.reaction-dialog::backdrop { background:rgb(18 35 25 / 64%);backdrop-filter:blur(6px); }
+.reaction-confirm { background:#294b37; }
+.reaction-confirm:hover { background:#365d43; }
+@media(max-width:700px) {
+  .app { padding:19px 15px 22px; }
+  .intro { min-height:0;margin:26px 0 16px;padding:28px 23px;border-radius:20px; }
+  .intro-copy { max-width:320px;margin:13px 0 0;font-size:.81rem; }
+  .resumo { gap:9px; }
+  .card { border-radius:14px; }
+  .spending-panel,.transaction-panel { padding:18px 16px; }
+}
+@media(max-width:430px) {
+  .intro { padding:25px 20px; }
+  .intro h1 { font-size:2.08rem;letter-spacing:-1.35px; }
+  .header-note { font-size:.66rem; }
+  .app-header .brand-mark { width:34px;height:34px; }
+  .card { padding:14px 15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .card,.painel,.recurring-launch { transition:none!important; }
+}
