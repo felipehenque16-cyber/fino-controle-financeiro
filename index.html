@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Fino — Controle financeiro</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/jpeg" href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif">
+  <link rel="shortcut icon" href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif">
+  <link rel="apple-touch-icon" href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -300,6 +301,15 @@
       </details>
 
     </div>
+    <dialog id="reactionDialog" class="reaction-dialog" aria-labelledby="reactionTitle" aria-describedby="reactionDescription">
+      <button id="closeReaction" class="reaction-close" type="button" aria-label="Fechar">×</button>
+      <p class="eyebrow">FINO · REGISTRO</p>
+      <h2 id="reactionTitle">Lançamento registrado!</h2>
+      <img id="reactionGif" src="" alt="" referrerpolicy="no-referrer">
+      <p id="reactionDescription" class="dialog-description">Seu lançamento foi salvo com sucesso.</p>
+      <button id="confirmReaction" class="reaction-confirm" type="button">Continuar</button>
+    </dialog>
+
     <footer class="app-footer"><span>Feito para cuidar melhor do que importa.</span><span>fino<span class="brand-dot">.</span></span></footer>
     <section id="printReport" class="print-report" aria-label="Relatório financeiro" hidden>
       <header class="print-report-header"><div><p class="eyebrow">FINO · CONTROLE FINANCEIRO</p><h1>Relatório financeiro</h1><p id="printPeriod"></p></div><span class="print-brand">fino.</span></header>
