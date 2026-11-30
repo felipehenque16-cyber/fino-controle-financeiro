@@ -545,8 +545,17 @@ listaContasFixas.addEventListener("click", (e) => {
     const data = ano + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
     const nova = { id: Date.now(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value };
     transacoes.push(nova);
-    try { salvarTransacoes(); limparErro(appError); render(); }
-    catch (error) {
+    try {
+      salvarTransacoes();
+      limparErro(appError);
+      render();
+      mostrarReacao(
+        GIF_FEEDBACK.normal,
+        "Conta recorrente lançada!",
+        conta.descricao + " foi adicionada às movimentações de " + filtroMes.value + ".",
+        "Reação ao lançar uma conta recorrente."
+      );
+    } catch (error) {
       transacoes = transacoes.filter((item) => item.id !== nova.id);
       mostrarErro(appError, "Não foi possível lançar esta conta. Tente novamente.");
     }
