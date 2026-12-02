@@ -16,6 +16,7 @@ O OwlWise Finanças é uma aplicação web para ajudar no acompanhamento da rend
 - **Guia de orçamento realista:** apresenta faixas flexíveis para despesas essenciais, vida pessoal, reserva e dívidas/objetivos. Calcula os valores em reais com base na renda e oferece um diagnóstico das despesas registradas no mês.
 - **Relatório em PDF:** preparação de um relatório com resumo, despesas por categoria e movimentações. A opção de impressão do navegador permite salvar o documento como PDF.
 - **Instalação como aplicativo:** suporte a recursos de PWA em navegadores compatíveis.
+- **Login Google e cópia de segurança:** sincroniza renda, movimentações, categorias, limites e contas recorrentes entre dispositivos quando o Firebase está configurado. Consulte [CONFIGURACAO.md](CONFIGURACAO.md).
 
 ## 🧭 Como usar
 
