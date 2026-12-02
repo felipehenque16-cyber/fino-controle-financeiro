@@ -1,4 +1,4 @@
-const CACHE_NAME = "owlwise-app-v11";
+const CACHE_NAME = "owlwise-app-v13";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -61,3 +61,4 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
