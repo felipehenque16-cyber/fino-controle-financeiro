@@ -233,6 +233,7 @@ function carregarTransacoes() {
 
 function salvarTransacoes() {
   localStorage.setItem(CHAVE, JSON.stringify(transacoes));
+  window.owlwiseSyncLocal?.();
 }
 
 function carregarContasFixas() {
@@ -249,6 +250,7 @@ function carregarContasFixas() {
 
 function salvarContasFixas() {
   localStorage.setItem(CHAVE_CONTAS_FIXAS, JSON.stringify(contasFixas));
+  window.owlwiseSyncLocal?.();
 }
 
 function carregarRenda() {
@@ -389,6 +391,7 @@ document.getElementById("formCategorias").addEventListener("submit", (e) => {
     localStorage.setItem(CHAVE_CONFIG_CATEGORIAS, JSON.stringify(novaConfig));
     categorias = categoriasRascunho;
     limites = novosLimites;
+    window.owlwiseSyncLocal?.();
     renderOpcoesCategoria();
     limparErro(erroCategorias);
     render();
@@ -458,6 +461,7 @@ document.getElementById("formRenda").addEventListener("submit", (e) => {
   try {
     localStorage.setItem(CHAVE_RENDA, String(valor));
     renda = valor;
+    window.owlwiseSyncLocal?.();
     render();
     setup.close();
   } catch (error) {
@@ -577,6 +581,29 @@ function render() {
   renderLista(visiveis);
   renderCategorias(visiveis);
 }
+
+// Bridge usado pelo módulo Firebase para carregar e sincronizar a cópia da conta.
+window.owlwiseReadLocal = () => ({
+  transactions: transacoes,
+  profile: { income: renda, categories: categorias, limits: limites, fixedBills: contasFixas },
+});
+window.owlwiseApplyCloud = (snapshot) => {
+  transacoes = Array.isArray(snapshot.transactions) ? snapshot.transactions : [];
+  const profile = snapshot.profile || {};
+  renda = Number(profile.income) || 0;
+  categorias = Array.isArray(profile.categories) ? profile.categories : [...CATEGORIAS_PADRAO];
+  limites = profile.limits && typeof profile.limits === "object" ? profile.limits : {};
+  contasFixas = Array.isArray(profile.fixedBills) ? profile.fixedBills : [];
+  localStorage.setItem(CHAVE, JSON.stringify(transacoes));
+  localStorage.setItem(CHAVE_RENDA, String(renda));
+  localStorage.setItem(CHAVE_CONTAS_FIXAS, JSON.stringify(contasFixas));
+  localStorage.setItem(CHAVE_CONFIG_CATEGORIAS, JSON.stringify({ categorias, limites }));
+  renderOpcoesCategoria();
+  render();
+  if (renda > 0 && setup.open) setup.close();
+  else if (!(renda > 0) && !setup.open) abrirModalRenda();
+};
+window.owlwiseSyncLocal = () => window.owlwiseCloud?.save(window.owlwiseReadLocal());
 
 function renderVisaoMes(itens) {
   const extras = itens.filter((t) => t.tipo === "receita").reduce((s, t) => s + Number(t.valor || 0), 0);
@@ -890,4 +917,3 @@ function renderCategorias(itens) {
 
 render();
 if (!(renda > 0)) abrirModalRenda();
-
