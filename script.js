@@ -28,6 +28,12 @@ const novaCategoria = document.getElementById("novaCategoria");
 const erroCategorias = document.getElementById("erroCategorias");
 const selectCategoria = document.getElementById("categoria");
 const selectBanco = document.getElementById("banco");
+const bankSelectWrap = document.getElementById("bankSelectWrap");
+const bankPickerMark = document.getElementById("bankPickerMark");
+const bankPickerLabel = document.getElementById("bankPickerLabel");
+const bankSelectTrigger = document.getElementById("bankSelectTrigger");
+const bankOptionsList = document.getElementById("bankOptionsList");
+let bankLogoSequence = 0;
 const formContaFixa = document.getElementById("formContaFixa");
 const listaContasFixas = document.getElementById("listaContasFixas");
 const selectContaFixaCategoria = document.getElementById("contaFixaCategoria");
@@ -36,11 +42,67 @@ const feedbackContasFixas = document.getElementById("contasFixasFeedback");
 const campoOutroBanco = document.getElementById("campoOutroBanco");
 const outroBancoInput = document.getElementById("outroBanco");
 
+function bankLogoSvg(bank) {
+  const key = String(bank || "").toLocaleLowerCase("pt-BR");
+  const suffix = ++bankLogoSequence;
+  if (key === "itaú" || key === "itau") {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#ec7000"/><rect x="4" y="5" width="16" height="14" rx="4" fill="#0a1e6e"/><text x="12" y="14.5" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="700" font-family="Arial,sans-serif">itaú</text></svg>';
+  }
+  if (key === "iti") {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="itiGradient${suffix}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff2e79"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs><rect width="24" height="24" rx="5" fill="#fff5f8" stroke="#ffd6e5"/><circle cx="7" cy="6.5" r="1.5" fill="url(#itiGradient${suffix})"/><rect x="5.5" y="9" width="3" height="9.5" rx="1.5" fill="url(#itiGradient${suffix})"/><path d="M12 6.5h2.8v2.7h2.4v2.5h-2.4v4.2c0 1 .5 1.4 1.4 1.4h1v2.3h-1.6c-2.4 0-3.6-1.2-3.6-3.5V6.5z" fill="url(#itiGradient${suffix})"/><circle cx="19" cy="6.5" r="1.5" fill="url(#itiGradient${suffix})"/><rect x="17.5" y="9" width="3" height="9.5" rx="1.5" fill="url(#itiGradient${suffix})"/></svg>`;
+  }
+  if (key === "magalu") {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="magaluBar${suffix}" x1="0" x2="1"><stop stop-color="#facc15"/><stop offset=".35" stop-color="#ec4899"/><stop offset=".7" stop-color="#0086ff"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs><rect width="24" height="24" rx="5" fill="#f0f8ff" stroke="#d6ecff"/><text x="12" y="13.5" text-anchor="middle" fill="#0086ff" font-size="5.6" font-weight="800" font-family="Arial,sans-serif">magalu</text><rect x="3.5" y="16" width="17" height="1.8" rx=".9" fill="url(#magaluBar${suffix})"/></svg>`;
+  }
+  return "";
+}
+
+function updateBankPickerMark() {
+  const logo = bankLogoSvg(selectBanco.value);
+  bankPickerMark.innerHTML = logo;
+  bankPickerMark.hidden = !logo;
+  bankPickerLabel.textContent = selectBanco.selectedOptions[0]?.textContent || "Não informar";
+  bankOptionsList.querySelectorAll("[data-bank-value]").forEach((option) => {
+    const isSelected = option.dataset.bankValue === selectBanco.value;
+    option.setAttribute("aria-selected", String(isSelected));
+    option.querySelector(".bank-option-mark").innerHTML = bankLogoSvg(option.dataset.bankValue);
+  });
+}
+
+bankSelectTrigger.addEventListener("click", () => {
+  const isOpen = bankSelectTrigger.getAttribute("aria-expanded") === "true";
+  bankOptionsList.hidden = isOpen;
+  bankSelectTrigger.setAttribute("aria-expanded", String(!isOpen));
+});
+
+bankOptionsList.addEventListener("click", (event) => {
+  const option = event.target.closest("[data-bank-value]");
+  if (!option) return;
+  selectBanco.value = option.dataset.bankValue;
+  selectBanco.dispatchEvent(new Event("change", { bubbles: true }));
+  bankOptionsList.hidden = true;
+  bankSelectTrigger.setAttribute("aria-expanded", "false");
+  bankSelectTrigger.focus();
+});
+
+document.addEventListener("click", (event) => {
+  if (bankSelectWrap.contains(event.target)) return;
+  bankOptionsList.hidden = true;
+  bankSelectTrigger.setAttribute("aria-expanded", "false");
+});
+
+bankSelectTrigger.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  bankOptionsList.hidden = true;
+  bankSelectTrigger.setAttribute("aria-expanded", "false");
+});
+
 selectBanco.addEventListener("change", () => {
   const outro = selectBanco.value === "Outro";
   campoOutroBanco.hidden = !outro;
   outroBancoInput.required = outro;
   if (!outro) outroBancoInput.value = "";
+  updateBankPickerMark();
 });
 
 const tipoSelect = document.getElementById("tipo");
@@ -418,6 +480,7 @@ document.getElementById("feedbackGif")?.addEventListener("click", (event) => {
 // Data de hoje e mês atual como padrão
 const hoje = dataLocalISO(new Date());
 campoData.value = hoje;
+updateBankPickerMark();
 selectedDateLabel.textContent = dataLegivel(hoje);
 filtroMes.value = hoje.slice(0, 7);
 
@@ -444,6 +507,7 @@ form.addEventListener("submit", (e) => {
     salvarTransacoes();
     form.reset();
     campoData.value = hoje;
+    updateBankPickerMark();
     selectedDateLabel.textContent = dataLegivel(hoje);
     document.querySelectorAll(".type-option").forEach((botao) => {
       const ativo = botao.dataset.type === tipoSelect.value;
@@ -732,20 +796,30 @@ function renderLista(itens) {
     info.className = "info";
     const nome = document.createElement("span");
     nome.textContent = t.descricao;
-    const banco = String(t.banco || "").toLocaleLowerCase("pt-BR");
-    const bancoClasse = banco === "iti" ? "iti" : banco === "magalu" ? "magalu" : banco === "itaú" || banco === "itau" ? "itau" : "";
-    if (bancoClasse) {
-      const marca = document.createElement("span");
-      marca.className = `bank-mark bank-${bancoClasse}`;
-      marca.setAttribute("role", "img");
-      marca.setAttribute("aria-label", t.banco);
-      marca.textContent = bancoClasse === "iti" ? "iti" : bancoClasse === "magalu" ? "m" : "i";
-      nome.prepend(marca);
-      nome.classList.add("transaction-name");
-    }
+    const logoBanco = bankLogoSvg(t.banco);
     const detalhe = document.createElement("small");
+    detalhe.className = "transaction-details";
     const [a, m, d] = t.data.split("-");
-    detalhe.textContent = [t.categoria, t.banco, `${d}/${m}/${a}`].filter(Boolean).join(" · ");
+    const categoriaData = document.createElement("span");
+    categoriaData.className = "transaction-detail-text";
+    categoriaData.textContent = [t.categoria, `${d}/${m}/${a}`].filter(Boolean).join(" · ");
+    detalhe.append(categoriaData);
+    if (t.banco) {
+      const bancoInfo = document.createElement("span");
+      bancoInfo.className = "transaction-bank";
+      if (logoBanco) {
+        const marca = document.createElement("span");
+        marca.className = "bank-mark";
+        marca.setAttribute("role", "img");
+        marca.setAttribute("aria-label", t.banco);
+        marca.innerHTML = logoBanco;
+        bancoInfo.append(marca);
+      }
+      const nomeBanco = document.createElement("span");
+      nomeBanco.textContent = t.banco;
+      bancoInfo.append(nomeBanco);
+      detalhe.append(bancoInfo);
+    }
     info.append(nome, detalhe);
 
     const valor = document.createElement("span");
@@ -816,3 +890,4 @@ function renderCategorias(itens) {
 
 render();
 if (!(renda > 0)) abrirModalRenda();
+
