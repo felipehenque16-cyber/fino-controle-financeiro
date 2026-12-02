@@ -1,5 +1,5 @@
-// Configuração pública do Firebase Web. Preencha com os dados do seu projeto.
-// Esta configuração não é uma senha; a segurança dos dados depende das regras Firestore.
+// Configuração pública do app Web Firebase cosmos-interior.
+// A segurança dos dados depende das regras publicadas no Firestore.
 export const firebaseConfig = {
   apiKey: "AIzaSyAjl91UW7ykaELKecwyNg_FLaJZ3UR4050",
   authDomain: "cosmos-interior.firebaseapp.com",
