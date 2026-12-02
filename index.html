@@ -169,12 +169,25 @@
               <option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option>
             </select>
           </label>
-          <label class="field">
-            <span>Banco / instituição <small class="optional-note">opcional</small></span>
-            <select id="banco">
-              <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="Outro">Outro</option>
-            </select>
-          </label>
+          <div class="field">
+            <span id="bankFieldLabel">Banco / instituição <small class="optional-note">opcional</small></span>
+            <div id="bankSelectWrap" class="bank-select-wrap">
+              <button id="bankSelectTrigger" class="bank-select-trigger" type="button" aria-labelledby="bankFieldLabel bankPickerLabel" aria-haspopup="listbox" aria-expanded="false">
+                <span id="bankPickerMark" class="bank-picker-mark" aria-hidden="true" hidden></span>
+                <span id="bankPickerLabel">Não informar</span><span class="bank-select-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div id="bankOptionsList" class="bank-options-list" role="listbox" aria-label="Banco ou instituição" hidden>
+                <button class="bank-option" type="button" role="option" data-bank-value="" aria-selected="true"><span class="bank-option-mark"></span><span>Não informar</span></button>
+                <button class="bank-option" type="button" role="option" data-bank-value="iti" aria-selected="false"><span class="bank-option-mark"></span><span>iti</span></button>
+                <button class="bank-option" type="button" role="option" data-bank-value="Magalu" aria-selected="false"><span class="bank-option-mark"></span><span>Magalu</span></button>
+                <button class="bank-option" type="button" role="option" data-bank-value="Itaú" aria-selected="false"><span class="bank-option-mark"></span><span>Itaú</span></button>
+                <button class="bank-option" type="button" role="option" data-bank-value="Outro" aria-selected="false"><span class="bank-option-mark"></span><span>Outro</span></button>
+              </div>
+              <select id="banco" class="sr-only" aria-hidden="true" tabindex="-1">
+                <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="Outro">Outro</option>
+              </select>
+            </div>
+          </div>
           <label class="field" id="campoOutroBanco" hidden>
             <span>Nome do banco</span><input id="outroBanco" maxlength="35" placeholder="Digite o nome do banco">
           </label>
@@ -182,7 +195,7 @@
             <span>Quando aconteceu?</span>
             <div class="date-picker-wrap">
               <input id="data" class="date-native-input" type="date" required tabindex="-1" aria-hidden="true">
-              <button id="datePickerTrigger" class="date-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon" aria-hidden="true">▦</span><span id="selectedDateLabel">Selecionar data</span><span class="date-trigger-chevron" aria-hidden="true">⌄</span></button>
+              <button id="datePickerTrigger" class="date-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3.5v4M16.5 3.5v4M4 9.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 13h2M14 13h2M8 16h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span id="selectedDateLabel">Selecionar data</span><span class="date-trigger-chevron" aria-hidden="true">⌄</span></button>
               <div id="calendarPopover" class="calendar-popover" hidden>
                 <div class="calendar-topline"><button type="button" class="calendar-nav" data-calendar-shift="-1" aria-label="Mês anterior">‹</button><div><strong id="calendarMonthTitle"></strong><small>Escolha o dia do lançamento</small></div><button type="button" class="calendar-nav" data-calendar-shift="1" aria-label="Próximo mês">›</button></div>
                 <div class="calendar-weekdays" aria-hidden="true"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div>
@@ -327,3 +340,4 @@
   <script src="extras.js"></script>
 </body>
 </html>
+
