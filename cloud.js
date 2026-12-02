@@ -26,8 +26,29 @@ if (!isConfigured) {
   let unsubscribers = [];
   let suppressSave = false;
   let saveTimer;
+  let redirectFailed = false;
 
   const setStatus = (message) => { status.textContent = message; };
+  const describeAuthError = (error) => {
+    if (error?.code === "auth/unauthorized-domain") {
+      return `Domínio ${window.location.hostname} não autorizado no Firebase.`;
+    }
+    if (error?.code === "auth/operation-not-allowed") {
+      return "Ative o provedor Google em Firebase → Authentication → Sign-in method.";
+    }
+    if (error?.code === "auth/network-request-failed") {
+      return "Falha de rede no login Google. Verifique sua conexão e tente novamente.";
+    }
+    return `Não foi possível entrar com Google (${error?.code || "erro desconhecido"}).`;
+  };
+  const beginGoogleRedirect = async () => {
+    try {
+      await signInWithRedirect(auth, new GoogleAuthProvider());
+    } catch (error) {
+      console.error("Falha ao iniciar login Google por redirecionamento", error);
+      setStatus(describeAuthError(error));
+    }
+  };
   const userCollection = (uid) => collection(db, "users", uid, "transactions");
   const profileDoc = (uid) => doc(db, "users", uid, "data", "profile");
 
@@ -76,11 +97,12 @@ if (!isConfigured) {
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (error) {
-      if (["auth/popup-blocked", "auth/cancelled-popup-request"].includes(error.code)) {
-        await signInWithRedirect(auth, new GoogleAuthProvider());
+      if (["auth/popup-blocked", "auth/cancelled-popup-request", "auth/popup-closed-by-user"].includes(error.code)) {
+        setStatus("Continuando o login Google nesta página…");
+        await beginGoogleRedirect();
       } else {
         console.error("Falha no login Google", error);
-        setStatus(error.code === "auth/unauthorized-domain" ? "Este domínio precisa ser autorizado no Firebase" : "Não foi possível entrar com Google");
+        setStatus(describeAuthError(error));
       }
     }
   });
@@ -88,8 +110,9 @@ if (!isConfigured) {
   window.addEventListener("online", () => { if (activeUid) window.owlwiseCloud.save(window.owlwiseReadLocal()); });
 
   getRedirectResult(auth).catch((error) => {
+    redirectFailed = true;
     console.error("Falha ao concluir login Google", error);
-    setStatus("Não foi possível concluir o login Google");
+    setStatus(describeAuthError(error));
   });
   onAuthStateChanged(auth, async (user) => {
     unsubscribers.forEach((unsubscribe) => unsubscribe());
@@ -99,7 +122,7 @@ if (!isConfigured) {
     buttonOut.hidden = !user;
     if (!user) {
       window.owlwiseCloudUser = null;
-      setStatus("Dados salvos neste aparelho");
+      if (!redirectFailed) setStatus("Dados salvos neste aparelho");
       return;
     }
 
