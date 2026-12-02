@@ -42,11 +42,11 @@ Essas faixas não precisam ser atingidas ao mesmo tempo nem somar 100%. São ref
 
 ## 🔒 Privacidade e armazenamento
 
-O OwlWise Finanças utiliza o armazenamento local do navegador (**localStorage**) para manter os dados financeiros neste dispositivo.
+O OwlWise Finanças mantém uma cópia no armazenamento local do navegador (**localStorage**). Ao entrar com Google, e depois que o Firebase estiver configurado, também sincroniza os dados da conta no Firestore.
 
-- Os lançamentos e a renda não são enviados para uma conta ou banco de dados na nuvem pelo funcionamento atual da aplicação.
-- Os dados ficam associados ao navegador e ao dispositivo utilizados.
-- Limpar os dados do navegador, trocar de dispositivo ou utilizar outro navegador pode fazer com que as informações não estejam disponíveis.
+- Sem login, os dados ficam apenas no navegador e dispositivo utilizados.
+- Com login Google e Firestore ativados, renda, lançamentos, categorias, limites e contas recorrentes ficam associados à conta Google.
+- Limpar os dados do navegador remove a cópia local; entre novamente na mesma conta para recuperar os dados sincronizados.
 - O relatório exportado pode conter informações financeiras pessoais. Guarde o arquivo PDF com cuidado.
 
 **Importante:** o OwlWise Finanças é uma ferramenta de organização pessoal e não substitui orientação financeira profissional.
