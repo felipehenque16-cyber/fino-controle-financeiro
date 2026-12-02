@@ -1,9 +1,25 @@
-# Dados e instalação do OwlWise Finanças
+# Configuração do OwlWise Finanças
 
-## Dados locais
+## Login Google e cópia de segurança
 
-A renda e as transações ficam salvas no armazenamento local do navegador. Não há login, servidor ou sincronização entre dispositivos. No celular, os dados ficam no navegador/origem em que o app foi instalado. Limpar os dados do navegador ou desinstalar o app pode removê-los.
+O app continua guardando os dados neste aparelho e também está vinculado ao app Web Firebase `cosmos-interior`. Antes de usar o login na publicação, conclua estes passos no [Firebase Console](https://console.firebase.google.com/):
 
-## Instalação no celular
+1. Em **Authentication → Sign-in method**, habilite **Google** e selecione o e-mail de suporte.
+2. Em **Authentication → Settings → Authorized domains**, inclua `felipehenque16-cyber.github.io` e `localhost` para testes.
+3. Crie o banco em **Firestore Database** (modo produção).
+4. Publique o arquivo `firestore.rules` no Firestore Rules.
+5. Publique os arquivos atualizados do site.
+
+Após entrar, os dados locais são combinados com os dados da conta pelo ID das transações. A renda, categorias, limites e contas recorrentes também são copiados. Cada conta Google só pode ler e gravar seu próprio caminho no Firestore. Alterações feitas online são sincronizadas entre dispositivos; alterações feitas sem conexão ficam no aparelho e são enviadas ao reconectar.
+
+O Firebase Web usa uma chave de configuração pública. Não coloque chaves de conta de serviço no site. As regras `firestore.rules` são essenciais para impedir acesso entre usuários.
+
+Embora a configuração Web já esteja incluída em `firebase-config.js`, o Google Sign-In e o backup só funcionam depois de ativar o provedor Google, criar o Firestore e publicar as regras acima. Até lá, os dados continuam salvos localmente neste navegador.
+
+## Dados locais e instalação
+
+Limpar os dados do navegador ou desinstalar o app pode remover a cópia local. Com o backup Firebase ativo, entre novamente na mesma conta Google para recuperar os dados sincronizados.
+
+### Instalação no celular
 
 Publique o site em um domínio HTTPS. Em navegadores compatíveis, use **Instalar app**; no iPhone/iPad, abra o menu **Compartilhar** do Safari e toque em **Adicionar à Tela de Início**. Para testar no computador, sirva os arquivos por `localhost` — abrir `index.html` diretamente não registra o service worker.
