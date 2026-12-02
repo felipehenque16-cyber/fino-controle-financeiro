@@ -5,7 +5,7 @@
 O app continua guardando os dados neste aparelho e também está vinculado ao app Web Firebase `cosmos-interior`. Antes de usar o login na publicação, conclua estes passos no [Firebase Console](https://console.firebase.google.com/):
 
 1. Em **Authentication → Sign-in method**, habilite **Google** e selecione o e-mail de suporte.
-2. Em **Authentication → Settings → Authorized domains**, inclua `felipehenque16-cyber.github.io`, `fino-controle-financeiro.vercel.app` e `localhost` para testes.
+2. Em **Authentication → Settings → Authorized domains**, inclua `felipehenque16-cyber.github.io`, `fino-controle-financeiro-eta.vercel.app` e `localhost` para testes. O domínio Vercel já foi autorizado no projeto `cosmos-interior`.
 3. Crie o banco em **Firestore Database** (modo produção).
 4. Publique o arquivo `firestore.rules` no Firestore Rules.
 5. Publique os arquivos atualizados do site.
