@@ -4,7 +4,7 @@
 
 O OwlWise Finanças é uma aplicação web para ajudar no acompanhamento da renda, das despesas e do saldo mensal. A proposta é oferecer uma experiência leve e intuitiva para visualizar movimentações e organizar melhor o orçamento.
 
-🔗 **Acesse:** https://fino-controle-financeiro.vercel.app/
+🔗 **Acesse:** https://fino-controle-financeiro-eta.vercel.app/
 
 ## ✨ Funcionalidades
 
