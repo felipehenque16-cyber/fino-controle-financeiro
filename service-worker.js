@@ -1,9 +1,11 @@
-const CACHE_NAME = "owlwise-app-v13";
+const CACHE_NAME = "owlwise-app-v15";
 const APP_FILES = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
+  "./cloud.js",
+  "./firebase-config.js",
   "./extras.js",
   "./pwa.js",
   "./manifest.webmanifest",
@@ -61,4 +63,3 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
-
