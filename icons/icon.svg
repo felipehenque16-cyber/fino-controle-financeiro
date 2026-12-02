@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><defs><clipPath id="iconClip"><rect width="512" height="512" rx="112"/></clipPath></defs><image href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif" xlink:href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif" x="0" y="0" width="512" height="512" preserveAspectRatio="xMidYMid slice" clip-path="url(#iconClip)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#173f32"/>
+  <path d="M104 190 88 98l112 59c18-8 37-12 56-12s38 4 56 12l112-59-16 92c14 23 22 50 22 79 0 91-78 165-174 165s-174-74-174-165c0-29 8-56 22-79Z" fill="#f8fbf8"/>
+  <path d="M256 145v289c96 0 174-74 174-165 0-29-8-56-22-79l16-92-112 59c-18-8-37-12-56-12Z" fill="#eaf3ec"/>
+  <circle cx="190" cy="259" r="48" fill="#173f32"/><circle cx="322" cy="259" r="48" fill="#173f32"/>
+  <circle cx="190" cy="259" r="24" fill="#fff"/><circle cx="322" cy="259" r="24" fill="#fff"/>
+  <circle cx="190" cy="259" r="11" fill="#173f32"/><circle cx="322" cy="259" r="11" fill="#173f32"/>
+  <path d="m233 319 23 28 23-28-23-17z" fill="#83c65a"/>
+</svg>

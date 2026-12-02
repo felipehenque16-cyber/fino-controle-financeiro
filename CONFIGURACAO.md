@@ -1,4 +1,4 @@
-# Dados e instalação do Fino
+# Dados e instalação do OwlWise Finanças
 
 ## Dados locais
 

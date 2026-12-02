@@ -1,8 +1,8 @@
 # fino.
 
-**Controle financeiro pessoal, simples e organizado.**
+**OwlWise Finanças — controle financeiro pessoal, simples e organizado.**
 
-O Fino é uma aplicação web para ajudar no acompanhamento da renda, das despesas e do saldo mensal. A proposta é oferecer uma experiência leve e intuitiva para visualizar movimentações e organizar melhor o orçamento.
+O OwlWise Finanças é uma aplicação web para ajudar no acompanhamento da renda, das despesas e do saldo mensal. A proposta é oferecer uma experiência leve e intuitiva para visualizar movimentações e organizar melhor o orçamento.
 
 🔗 **Acesse:** https://fino-controle-financeiro.vercel.app/
 
@@ -19,7 +19,7 @@ O Fino é uma aplicação web para ajudar no acompanhamento da renda, das despes
 
 ## 🧭 Como usar
 
-1. Acesse o Fino pelo link acima.
+1. Acesse o OwlWise Finanças pelo link acima.
 2. Informe sua renda mensal para iniciar o planejamento.
 3. Adicione suas despesas e receitas extras.
 4. Selecione o mês para consultar as movimentações.
@@ -41,14 +41,14 @@ Essas faixas não precisam ser atingidas ao mesmo tempo nem somar 100%. São ref
 
 ## 🔒 Privacidade e armazenamento
 
-O Fino utiliza o armazenamento local do navegador (**localStorage**) para manter os dados financeiros neste dispositivo.
+O OwlWise Finanças utiliza o armazenamento local do navegador (**localStorage**) para manter os dados financeiros neste dispositivo.
 
 - Os lançamentos e a renda não são enviados para uma conta ou banco de dados na nuvem pelo funcionamento atual da aplicação.
 - Os dados ficam associados ao navegador e ao dispositivo utilizados.
 - Limpar os dados do navegador, trocar de dispositivo ou utilizar outro navegador pode fazer com que as informações não estejam disponíveis.
 - O relatório exportado pode conter informações financeiras pessoais. Guarde o arquivo PDF com cuidado.
 
-**Importante:** o Fino é uma ferramenta de organização pessoal e não substitui orientação financeira profissional.
+**Importante:** o OwlWise Finanças é uma ferramenta de organização pessoal e não substitui orientação financeira profissional.
 
 ## 🛠️ Tecnologias
 
@@ -83,4 +83,4 @@ Depois, abra o arquivo `index.html` no navegador ou utilize a extensão **Live S
 
 ---
 
-*Fino — feito para cuidar melhor do que importa.*
+*OwlWise Finanças — feito para cuidar melhor do que importa.*

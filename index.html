@@ -3,22 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f2">
+  <meta name="theme-color" content="#173f32">
+  <meta name="application-name" content="OwlWise Finanças">
+  <meta name="apple-mobile-web-app-title" content="OwlWise">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Fino — Controle financeiro</title>
+  <title>OwlWise Finanças — Controle financeiro</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/jpeg" href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif">
-  <link rel="shortcut icon" href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif">
-  <link rel="apple-touch-icon" href="https://s2-oglobo.glbimg.com/vMhm4urEp2L12nm4tJR247X3AWY=/0x0:281x340/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/c/A/JrvlUGSYGEfAGABbzpkA/f-p-6zwwyaahtcg.jfif">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="app">
     <header class="app-header">
-      <a class="brand" href="#" aria-label="Fino — início">
-        <span class="brand-mark" aria-hidden="true">f</span>
-        <span>fino<span class="brand-dot">.</span></span>
+      <a class="brand" href="#" aria-label="OwlWise Finanças — início">
+        <img class="brand-mark" src="icons/icon.svg" alt="" aria-hidden="true">
+        <span>OwlWise<span class="brand-light"> Finanças</span></span>
       </a>
       <div class="header-actions">
         <button id="installApp" class="install-app" type="button" hidden>Instalar app <span aria-hidden="true">↓</span></button>
@@ -170,7 +172,7 @@
           <label class="field">
             <span>Banco / instituição <small class="optional-note">opcional</small></span>
             <select id="banco">
-              <option value="">Não informar</option><option value="Nubank">Nubank</option><option value="Banco do Brasil">Banco do Brasil</option><option value="Caixa">Caixa Econômica Federal</option><option value="Itaú">Itaú</option><option value="Bradesco">Bradesco</option><option value="Santander">Santander</option><option value="Inter">Banco Inter</option><option value="C6 Bank">C6 Bank</option><option value="PicPay">PicPay</option><option value="Mercado Pago">Mercado Pago</option><option value="Outro">Outro</option>
+              <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="Outro">Outro</option>
             </select>
           </label>
           <label class="field" id="campoOutroBanco" hidden>
@@ -297,7 +299,7 @@
     </div>
     <dialog id="reactionDialog" class="reaction-dialog" aria-labelledby="reactionTitle" aria-describedby="reactionDescription">
       <button id="closeReaction" class="reaction-close" type="button" aria-label="Fechar">×</button>
-      <p class="eyebrow">FINO · REGISTRO</p>
+      <p class="eyebrow">OWLWISE · REGISTRO</p>
       <h2 id="reactionTitle">Lançamento registrado!</h2>
       <img id="reactionGif" src="" alt="" referrerpolicy="no-referrer">
       <p id="reactionDescription" class="dialog-description">Seu lançamento foi salvo com sucesso.</p>
@@ -309,14 +311,14 @@
       <div class="gif-feedback-card"><img id="feedbackGifImage" alt="" loading="eager"><p id="feedbackGifMessage">Movimentação registrada!</p></div>
     </div>
 
-    <footer class="app-footer"><span>Feito para cuidar melhor do que importa.</span><span>fino<span class="brand-dot">.</span></span></footer>
+    <footer class="app-footer"><span>Feito para cuidar melhor do que importa.</span><span>OwlWise Finanças</span></footer>
     <section id="printReport" class="print-report" aria-label="Relatório financeiro" hidden>
-      <header class="print-report-header"><div><p class="eyebrow">FINO · CONTROLE FINANCEIRO</p><h1>Relatório financeiro</h1><p id="printPeriod"></p></div><span class="print-brand">fino.</span></header>
+      <header class="print-report-header"><div><p class="eyebrow">OWLWISE · CONTROLE FINANCEIRO</p><h1>Relatório financeiro</h1><p id="printPeriod"></p></div><span class="print-brand">OwlWise</span></header>
       <div id="printSummary" class="print-summary"></div>
       <h2>Despesas por categoria</h2><div id="printCategories"></div>
       <h2>Movimentações do período</h2>
       <table class="print-table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Tipo</th><th>Valor</th></tr></thead><tbody id="printTransactions"></tbody></table>
-      <p class="print-note">Relatório gerado pelo Fino. Os dados são armazenados localmente neste dispositivo. Confira os lançamentos antes de tomar decisões financeiras.</p>
+      <p class="print-note">Relatório gerado pelo OwlWise Finanças. Os dados são armazenados localmente neste dispositivo. Confira os lançamentos antes de tomar decisões financeiras.</p>
     </section>
 
   </main>

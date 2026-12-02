@@ -732,6 +732,17 @@ function renderLista(itens) {
     info.className = "info";
     const nome = document.createElement("span");
     nome.textContent = t.descricao;
+    const banco = String(t.banco || "").toLocaleLowerCase("pt-BR");
+    const bancoClasse = banco === "iti" ? "iti" : banco === "magalu" ? "magalu" : banco === "itaú" || banco === "itau" ? "itau" : "";
+    if (bancoClasse) {
+      const marca = document.createElement("span");
+      marca.className = `bank-mark bank-${bancoClasse}`;
+      marca.setAttribute("role", "img");
+      marca.setAttribute("aria-label", t.banco);
+      marca.textContent = bancoClasse === "iti" ? "iti" : bancoClasse === "magalu" ? "m" : "i";
+      nome.prepend(marca);
+      nome.classList.add("transaction-name");
+    }
     const detalhe = document.createElement("small");
     const [a, m, d] = t.data.split("-");
     detalhe.textContent = [t.categoria, t.banco, `${d}/${m}/${a}`].filter(Boolean).join(" · ");

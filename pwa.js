@@ -39,7 +39,7 @@ window.addEventListener("appinstalled", () => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js").catch((error) => {
-      console.error("Não foi possível registrar o modo offline do Fino.", error);
+      console.error("Não foi possível registrar o modo offline do OwlWise Finanças.", error);
     });
   });
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "fino-app-v10";
+const CACHE_NAME = "owlwise-app-v11";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -7,6 +7,10 @@ const APP_FILES = [
   "./extras.js",
   "./pwa.js",
   "./manifest.webmanifest",
+  "./icons/icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -19,7 +23,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith("fino-app-") && key !== CACHE_NAME)
+          .filter((key) => (key.startsWith("fino-app-") || key.startsWith("owlwise-app-")) && key !== CACHE_NAME)
           .map((key) => caches.delete(key)),
       ),
     ),
