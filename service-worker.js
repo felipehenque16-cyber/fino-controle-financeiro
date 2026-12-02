@@ -1,4 +1,4 @@
-const CACHE_NAME = "owlwise-app-v15";
+const CACHE_NAME = "owlwise-app-v16";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -63,3 +63,5 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
+warning: in the working copy of 'CONFIGURACAO.md', LF will be replaced by CRLF the next time Git touches it
