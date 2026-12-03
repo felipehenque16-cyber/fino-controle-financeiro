@@ -45,10 +45,10 @@ const campoOutroBanco = document.getElementById("campoOutroBanco");
 const outroBancoInput = document.getElementById("outroBanco");
 
 function bankLogoSvg(bank) {
-  const key = String(bank || "").toLocaleLowerCase("pt-BR");
+  const key = String(bank || "").trim().toLocaleLowerCase("pt-BR");
   const suffix = ++bankLogoSequence;
-  if (["cea pay", "c&a pay", "cea"].includes(key)) {
-    return '<img class="bank-logo-image" src="./icons/cea-pay.png" alt="" aria-hidden="true">';
+  if (["cea pay", "c&a pay", "cea", "c&a"].includes(key)) {
+    return '<img class="bank-logo-image" src="./icons/cea-pay.png?v=2" alt="" aria-hidden="true">';
   }
   if (key === "itaú" || key === "itau") {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#ec7000"/><rect x="4" y="5" width="16" height="14" rx="4" fill="#0a1e6e"/><text x="12" y="14.5" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="700" font-family="Arial,sans-serif">itaú</text></svg>';
