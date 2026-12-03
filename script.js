@@ -16,6 +16,9 @@ const form = document.getElementById("form");
 const lista = document.getElementById("lista");
 const filtroMes = document.getElementById("filtroMes");
 const campoData = document.getElementById("data");
+const campoNumeroParcelas = document.getElementById("numeroParcelas");
+const campoParcelamento = document.getElementById("installmentField");
+const rotuloValor = document.getElementById("amountLabel");
 const setup = document.getElementById("setup");
 const principal = document.getElementById("principal");
 const rendaInput = document.getElementById("rendaInput");
@@ -128,6 +131,17 @@ selectBanco.addEventListener("change", () => {
 });
 
 const tipoSelect = document.getElementById("tipo");
+function atualizarParcelamento() {
+  const receita = tipoSelect.value === "receita";
+  campoParcelamento.hidden = receita;
+  campoNumeroParcelas.disabled = receita;
+  if (receita) campoNumeroParcelas.value = "";
+  const quantidade = Number(campoNumeroParcelas.value || 1);
+  rotuloValor.textContent = receita ? "Valor da receita" : quantidade > 1 ? "Valor total da compra" : "Quanto foi?";
+}
+campoNumeroParcelas.addEventListener("input", atualizarParcelamento);
+atualizarParcelamento();
+
 document.querySelectorAll(".type-option").forEach((botao) => {
   botao.addEventListener("click", () => {
     tipoSelect.value = botao.dataset.type;
@@ -136,6 +150,7 @@ document.querySelectorAll(".type-option").forEach((botao) => {
       item.classList.toggle("is-active", ativo);
       item.setAttribute("aria-pressed", String(ativo));
     });
+    atualizarParcelamento();
   });
 });
 
@@ -530,12 +545,36 @@ form.addEventListener("submit", (e) => {
     banco: selectBanco.value === "Outro" ? outroBancoInput.value.trim() : selectBanco.value,
     data: campoData.value,
   };
+  const parcelasTotal = transacao.tipo === "despesa" ? Number(campoNumeroParcelas.value || 1) : 1;
+  if (!Number.isFinite(transacao.valor) || transacao.valor <= 0 || !Number.isInteger(parcelasTotal) || parcelasTotal < 1 || parcelasTotal > 360) return;
   const mesLancamento = transacao.data.slice(0, 7);
-  const anterioresDoMes = transacoes.filter((item) => item.data.startsWith(mesLancamento));
-  const saldoAntes = renda
-    + anterioresDoMes.filter((item) => item.tipo === "receita").reduce((s, item) => s + Number(item.valor || 0), 0)
-    - anterioresDoMes.filter((item) => item.tipo === "despesa").reduce((s, item) => s + Number(item.valor || 0), 0);
-  transacoes.push(transacao);
+  const transacoesNovas = parcelasTotal === 1
+    ? [transacao]
+    : (() => {
+        const [anoInicial, mesInicial, diaInicial] = transacao.data.split("-").map(Number);
+        const totalCentavos = Math.round(transacao.valor * 100);
+        const centavosBase = Math.floor(totalCentavos / parcelasTotal);
+        const centavosExtras = totalCentavos % parcelasTotal;
+        return Array.from({ length: parcelasTotal }, (_, indice) => {
+          const mesParcela = new Date(anoInicial, mesInicial - 1 + indice, 1);
+          const ultimoDia = new Date(mesParcela.getFullYear(), mesParcela.getMonth() + 1, 0).getDate();
+          const dataParcela = new Date(mesParcela.getFullYear(), mesParcela.getMonth(), Math.min(diaInicial, ultimoDia));
+          const dataIso = dataParcela.getFullYear() + "-" + String(dataParcela.getMonth() + 1).padStart(2, "0") + "-" + String(dataParcela.getDate()).padStart(2, "0");
+          const valorParcela = centavosBase + (indice < centavosExtras ? 1 : 0);
+          return {
+            ...transacao,
+            id: transacao.id + indice,
+            descricao: transacao.descricao + " (" + (indice + 1) + "/" + parcelasTotal + ")",
+            valor: valorParcela / 100,
+            data: dataIso,
+            parcelamentoId: transacao.id,
+            parcelaAtual: indice + 1,
+            parcelasTotal,
+          };
+        });
+      })();
+  const transacoesAntes = transacoes;
+  transacoes = [...transacoes, ...transacoesNovas];
 
   try {
     salvarTransacoes();
@@ -548,6 +587,7 @@ form.addEventListener("submit", (e) => {
       botao.classList.toggle("is-active", ativo);
       botao.setAttribute("aria-pressed", String(ativo));
     });
+    atualizarParcelamento();
     campoOutroBanco.hidden = true;
     outroBancoInput.required = false;
     limparErro(appError);
@@ -563,11 +603,11 @@ form.addEventListener("submit", (e) => {
     } else if (saldoDepois > 0) {
       mostrarReacao("https://www.cuponomia.com.br/blog/wp-content/uploads/2016/05/gif_julius2.gif", "Saldo no positivo!", "Aí sim! Seu saldo voltou para o positivo.", "Seu saldo passou de zero para um valor positivo.");
     } else {
-      mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
+      mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", parcelasTotal > 1 ? "A compra foi dividida em " + parcelasTotal + " parcelas mensais." : "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
     }
 
   } catch (error) {
-    transacoes.pop();
+    transacoes = transacoesAntes;
     console.error("Não foi possível salvar a transação neste aparelho.", error);
     mostrarErro(appError, "Não foi possível salvar neste aparelho. Verifique o espaço disponível no navegador.");
   }

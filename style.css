@@ -1054,3 +1054,15 @@ body { background:#f6f7f6; }
   #formContaFixa.recurring-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #formContaFixa .recurring-save-button { grid-column:1 / -1;justify-self:stretch;width:100%; }
 }
+
+
+/* Parcelamento em novos lançamentos. */
+#form.transaction-form { grid-template-columns:minmax(0,1.35fr) minmax(155px,.8fr) minmax(150px,.8fr) minmax(160px,1fr); gap:15px 16px; }
+#form .field-description { grid-column:span 2; }
+#form .installment-field[hidden] { display:none!important; }
+#form .installment-note { color:#87948b;font-size:.63rem;font-weight:500;line-height:1.35; }
+@media(max-width:760px) {
+  #form.transaction-form { grid-template-columns:repeat(2,minmax(0,1fr));gap:13px; }
+  #form .field-description,#form .type-field,#form .transaction-submit,#form .date-field { grid-column:1 / -1; }
+}
+@media(max-width:430px) { #form.transaction-form { gap:12px 10px; } }
