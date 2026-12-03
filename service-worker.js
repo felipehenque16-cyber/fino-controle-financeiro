@@ -1,9 +1,10 @@
-const CACHE_NAME = "owlwise-app-v25";
+const CACHE_NAME = "owlwise-app-v26";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=2",
-  "./script.js?v=2",
+  "./style.css?v=3",
+  "./script.js?v=3",
+  "./chatbot.js?v=1",
   "./cloud.js",
   "./firebase-config.js",
   "./extras.js",
@@ -13,6 +14,7 @@ const APP_FILES = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/terry-chat-avatar.webp",
   "./icons/cea-pay.png?v=2",
 ];
 
@@ -65,4 +67,3 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-warning: in the working copy of 'CONFIGURACAO.md', LF will be replaced by CRLF the next time Git touches it
