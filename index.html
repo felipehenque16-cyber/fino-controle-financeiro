@@ -249,7 +249,7 @@
 <details class="panel recurring-panel">
         <summary class="recurring-summary">
           <span class="recurring-icon" aria-hidden="true">↻</span>
-          <span><small class="eyebrow">DESPESAS QUE SE REPETEM</small><strong>Contas fixas e recorrentes</strong><em>Marque quando pagar e lance no mês selecionado.</em></span>
+          <span><small class="eyebrow">DESPESAS QUE SE REPETEM</small><strong>Contas fixas e recorrentes</strong><em>Cadastre e acompanhe as contas que se repetem todos os meses.</em></span>
           <span class="recurring-chevron" aria-hidden="true">⌄</span>
         </summary>
         <div class="recurring-content">
@@ -258,7 +258,6 @@
             <label class="field"><span>Valor (R$)</span><input id="contaFixaValor" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
             <label class="field"><span>Categoria</span><select id="contaFixaCategoria"></select></label>
             <label class="field"><span>Vencimento</span><input id="contaFixaDia" type="number" min="1" max="31" value="10" required></label>
-            <label class="recurring-paid-entry"><input id="contaFixaPagaMes" type="checkbox"><span>Conta já paga no mês selecionado</span></label>
             <button type="submit">Salvar conta <span aria-hidden="true">＋</span></button>
           </form>
           <p id="contasFixasFeedback" class="recurring-feedback" role="status" hidden></p>

@@ -538,8 +538,8 @@ form#form { grid-template-columns:1.45fr .85fr .9fr 1fr 1.15fr 1fr auto; }
 .recurring-form > button:hover { background:#245844; box-shadow:0 7px 15px rgb(23 63 50 / 15%); transform:translateY(-1px); }
 .recurring-form > button:focus-visible { outline:2px solid #83aa91; outline-offset:2px; }
 .recurring-form > button span { margin-left:4px; color:#cfe2cd; }
-.recurring-paid-entry { display:inline-flex; grid-column:1 / span 4; align-items:center; gap:7px; justify-self:start; align-self:center; color:#617166; font-size:.72rem; cursor:pointer; user-select:none; }
-.recurring-paid-entry input { width:16px; height:16px; margin:0; accent-color:#416744; cursor:pointer; }
+
+
 .recurring-list-heading { display:flex; justify-content:space-between; align-items:center; margin:20px 0 9px; color:var(--text); font-size:.78rem; }
 .recurring-list-heading span { color:#929c93; font-size:.67rem; }
 .recurring-list { display:grid; gap:8px; }
@@ -549,10 +549,10 @@ form#form { grid-template-columns:1.45fr .85fr .9fr 1fr 1.15fr 1fr auto; }
 .recurring-item-info small { color:#8b958d; font-size:.67rem; }
 .recurring-value { color:var(--text); font:700 .82rem "Manrope",sans-serif; white-space:nowrap; }
 .recurring-item-actions { display:flex; align-items:center; gap:7px; }
-.recurring-item.is-paid { border-color:#dce9d9; background:#fcfefb; }
-.recurring-paid-check { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border:1px solid #e6ebe3; border-radius:9px; background:#fff; color:#7d887f; font-size:.68rem; cursor:pointer; user-select:none; }
-.recurring-paid-check input { width:15px; height:15px; margin:0; accent-color:#416744; cursor:pointer; }
-.recurring-paid-check.is-paid { border-color:#dce8d5; background:#eff5e9; color:#416744; font-weight:700; }
+
+
+
+
 .recurring-launch { padding:8px 10px; border:1px solid #dfe9d4; border-radius:9px; background:#f5f9ef; color:#58783b; font-size:.68rem; font-weight:700; }
 .recurring-launch:disabled { border-color:#e8ece5; background:#f7f8f6; color:#929b92; cursor:default; }
 .recurring-delete { width:29px; height:29px; border:1px solid #eee9e6; border-radius:8px; background:#fff; color:#9b7770; font-size:1.1rem; }
@@ -1016,10 +1016,10 @@ body { background:#f6f7f6; }
 .transaction-detail-text { display:inline-flex;align-items:center;gap:5px;color:inherit; }
 .category-house-icon { display:inline-flex;flex:0 0 auto;align-items:center;color:#547953;vertical-align:middle; }
 .category-house-icon svg { display:block;width:14px;height:14px; }
-.transaction-paid-control { display:inline-flex;align-items:center;gap:6px;margin-top:6px;color:#7d887f;font-size:.68rem;cursor:pointer;user-select:none; }
-.transaction-paid-control input { width:15px;height:15px;margin:0;accent-color:#416744;cursor:pointer; }
-.transaction-paid-control.is-paid { color:#416744;font-weight:700; }
-li.is-paid .info > span:first-child { color:#55745e; }
+
+
+
+
 .category-select-wrap { position:relative; }
 .category-select-wrap.has-category-mark select { padding-left:39px; }
 .category-picker-mark { position:absolute;z-index:1;top:50%;left:10px;display:grid;width:20px;height:20px;place-items:center;transform:translateY(-50%);color:#547953;pointer-events:none; }

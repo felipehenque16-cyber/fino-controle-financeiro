@@ -40,7 +40,6 @@ const formContaFixa = document.getElementById("formContaFixa");
 const listaContasFixas = document.getElementById("listaContasFixas");
 const selectContaFixaCategoria = document.getElementById("contaFixaCategoria");
 const feedbackContasFixas = document.getElementById("contasFixasFeedback");
-const contaFixaPagaMes = document.getElementById("contaFixaPagaMes");
 
 const campoOutroBanco = document.getElementById("campoOutroBanco");
 const outroBancoInput = document.getElementById("outroBanco");
@@ -590,40 +589,6 @@ lista.addEventListener("click", (e) => {
   }
 });
 
-lista.addEventListener("change", (e) => {
-  const check = e.target.closest("[data-marcar-transacao-paga]");
-  if (!check) return;
-  const transacao = transacoes.find((item) => String(item.id) === check.dataset.marcarTransacaoPaga);
-  if (!transacao || transacao.tipo !== "despesa") return;
-  const estavaPaga = transacao.paga === true;
-  const conta = transacao.recorrenciaId == null ? null : contasFixas.find((item) => String(item.id) === String(transacao.recorrenciaId));
-  const mesesAnteriores = conta && Array.isArray(conta.mesesPagos) ? [...conta.mesesPagos] : null;
-  const mes = transacao.recorrenciaMes || transacao.data.slice(0, 7);
-  transacao.paga = check.checked;
-  if (conta) {
-    const mesesPagos = new Set(mesesAnteriores || []);
-    if (check.checked) mesesPagos.add(mes);
-    else mesesPagos.delete(mes);
-    if (mesesPagos.size) conta.mesesPagos = [...mesesPagos];
-    else delete conta.mesesPagos;
-  }
-  try {
-    salvarTransacoes();
-    if (conta) salvarContasFixas();
-    limparErro(appError);
-    render();
-  } catch {
-    if (estavaPaga) transacao.paga = true;
-    else delete transacao.paga;
-    if (conta) {
-      if (mesesAnteriores) conta.mesesPagos = mesesAnteriores;
-      else delete conta.mesesPagos;
-    }
-    mostrarErro(appError, "Não foi possível salvar o status desta conta.");
-    render();
-  }
-});
-
 filtroMes.addEventListener("change", render);
 
 // ---------- Renderização ----------
@@ -694,8 +659,6 @@ function renderVisaoMes(itens) {
 
 function renderContasFixas() {
   const mes = filtroMes.value;
-  const [ano, numeroMes] = mes.split("-").map(Number);
-  const nomeMes = new Date(ano, numeroMes - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const nomes = categorias;
   const anterior = selectContaFixaCategoria.value;
   selectContaFixaCategoria.replaceChildren();
@@ -719,8 +682,6 @@ function renderContasFixas() {
     const linha = document.createElement("article");
     linha.className = "recurring-item";
     const lancamentoMes = transacoes.find((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
-    const paga = (Array.isArray(conta.mesesPagos) && conta.mesesPagos.includes(mes)) || lancamentoMes?.paga === true;
-    linha.classList.toggle("is-paid", paga);
     const info = document.createElement("div");
     info.className = "recurring-item-info";
     const nome = document.createElement("strong");
@@ -733,17 +694,6 @@ function renderContasFixas() {
     valor.textContent = moeda(conta.valor);
     const acoes = document.createElement("div");
     acoes.className = "recurring-item-actions";
-    const controlePaga = document.createElement("label");
-    controlePaga.className = "recurring-paid-check" + (paga ? " is-paid" : "");
-    const checkPaga = document.createElement("input");
-    checkPaga.type = "checkbox";
-    checkPaga.checked = paga;
-    checkPaga.dataset.marcarContaPaga = conta.id;
-    checkPaga.dataset.mes = mes;
-    checkPaga.setAttribute("aria-label", `${paga ? "Desmarcar" : "Marcar"} ${conta.descricao} como paga em ${nomeMes}`);
-    const rotuloPaga = document.createElement("span");
-    rotuloPaga.textContent = "Paga";
-    controlePaga.append(checkPaga, rotuloPaga);
     const lancada = Boolean(lancamentoMes);
     const lancar = document.createElement("button");
     lancar.type = "button";
@@ -757,44 +707,11 @@ function renderContasFixas() {
     excluir.dataset.excluirConta = conta.id;
     excluir.setAttribute("aria-label", "Excluir " + conta.descricao);
     excluir.textContent = "×";
-    acoes.append(controlePaga, lancar, excluir);
+    acoes.append(lancar, excluir);
     linha.append(info, valor, acoes);
     listaContasFixas.append(linha);
   });
 }
-
-listaContasFixas.addEventListener("change", (e) => {
-  const check = e.target.closest("[data-marcar-conta-paga]");
-  if (!check) return;
-  const conta = contasFixas.find((item) => String(item.id) === check.dataset.marcarContaPaga);
-  if (!conta) return;
-  const mesesAnteriores = Array.isArray(conta.mesesPagos) ? [...conta.mesesPagos] : null;
-  const mes = check.dataset.mes;
-  const lancamentoMes = transacoes.find((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
-  const lancamentoEstavaPago = lancamentoMes?.paga === true;
-  const mesesPagos = new Set(mesesAnteriores || []);
-  if (check.checked) mesesPagos.add(mes);
-  else mesesPagos.delete(mes);
-  if (mesesPagos.size) conta.mesesPagos = [...mesesPagos];
-  else delete conta.mesesPagos;
-  if (lancamentoMes) lancamentoMes.paga = check.checked;
-  try {
-    salvarContasFixas();
-    if (lancamentoMes) salvarTransacoes();
-    feedbackContasFixas.hidden = true;
-    renderContasFixas();
-  } catch {
-    if (mesesAnteriores) conta.mesesPagos = mesesAnteriores;
-    else delete conta.mesesPagos;
-    if (lancamentoMes) {
-      if (lancamentoEstavaPago) lancamentoMes.paga = true;
-      else delete lancamentoMes.paga;
-    }
-    feedbackContasFixas.textContent = "Não foi possível salvar esta alteração neste aparelho.";
-    feedbackContasFixas.hidden = false;
-    check.checked = Boolean(mesesAnteriores?.includes(mes) || lancamentoEstavaPago);
-  }
-});
 
 formContaFixa.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -803,7 +720,7 @@ formContaFixa.addEventListener("submit", (e) => {
   const dia = Number(document.getElementById("contaFixaDia").value);
   const categoria = selectContaFixaCategoria.value;
   if (!descricao || !Number.isFinite(valor) || valor <= 0 || !Number.isInteger(dia) || dia < 1 || dia > 31) return;
-  const nova = { id: Date.now(), descricao, valor, dia, categoria, ...(contaFixaPagaMes.checked ? { mesesPagos: [filtroMes.value] } : {}) };
+  const nova = { id: Date.now(), descricao, valor, dia, categoria };
   contasFixas.push(nova);
   try {
     salvarContasFixas();
@@ -834,7 +751,7 @@ listaContasFixas.addEventListener("click", (e) => {
     const [ano, mes] = filtroMes.value.split("-").map(Number);
     const dia = Math.min(conta.dia, new Date(ano, mes, 0).getDate());
     const data = ano + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
-    const nova = { id: Date.now(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value, ...(conta.mesesPagos?.includes(filtroMes.value) ? { paga: true } : {}) };
+    const nova = { id: Date.now(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value };
     transacoes.push(nova);
     try {
       salvarTransacoes();
@@ -930,9 +847,6 @@ function renderLista(itens) {
   }
   itens.forEach((t) => {
     const li = document.createElement("li");
-    const contaRecorrente = t.recorrenciaId == null ? null : contasFixas.find((item) => String(item.id) === String(t.recorrenciaId));
-    const paga = t.paga === true || (Array.isArray(contaRecorrente?.mesesPagos) && contaRecorrente.mesesPagos.includes(t.recorrenciaMes || t.data.slice(0, 7)));
-    li.classList.toggle("is-paid", t.tipo === "despesa" && paga);
 
     const info = document.createElement("div");
     info.className = "info";
@@ -972,20 +886,6 @@ function renderLista(itens) {
       detalhe.append(bancoInfo);
     }
     info.append(nome, detalhe);
-    if (t.tipo === "despesa") {
-      const paidControl = document.createElement("label");
-      paidControl.className = "transaction-paid-control" + (paga ? " is-paid" : "");
-      const paidCheck = document.createElement("input");
-      paidCheck.type = "checkbox";
-      paidCheck.checked = paga;
-      paidCheck.dataset.marcarTransacaoPaga = t.id;
-      paidCheck.setAttribute("aria-label", `${paga ? "Desmarcar" : "Marcar"} ${t.descricao} como paga`);
-      const paidLabel = document.createElement("span");
-      paidLabel.textContent = "Paga";
-      paidControl.append(paidCheck, paidLabel);
-      info.append(paidControl);
-    }
-
     const valor = document.createElement("span");
     valor.className = "valor " + (t.tipo === "receita" ? "verde" : "vermelho");
     valor.textContent = (t.tipo === "receita" ? "+ " : "- ") + moeda(t.valor);
