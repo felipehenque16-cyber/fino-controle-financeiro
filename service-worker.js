@@ -1,9 +1,9 @@
-const CACHE_NAME = "owlwise-app-v24";
+const CACHE_NAME = "owlwise-app-v25";
 const APP_FILES = [
   "./",
   "./index.html",
   "./style.css?v=2",
-  "./script.js",
+  "./script.js?v=2",
   "./cloud.js",
   "./firebase-config.js",
   "./extras.js",

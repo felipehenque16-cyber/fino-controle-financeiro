@@ -563,7 +563,7 @@ form.addEventListener("submit", (e) => {
           const valorParcela = centavosBase + (indice < centavosExtras ? 1 : 0);
           return {
             ...transacao,
-            id: transacao.id + indice,
+            id: transacao.id + "-" + (indice + 1),
             descricao: transacao.descricao + " (" + (indice + 1) + "/" + parcelasTotal + ")",
             valor: valorParcela / 100,
             data: dataIso,
@@ -580,6 +580,7 @@ form.addEventListener("submit", (e) => {
     salvarTransacoes();
     form.reset();
     campoData.value = hoje;
+    filtroMes.value = mesLancamento;
     updateBankPickerMark();
     selectedDateLabel.textContent = dataLegivel(hoje);
     document.querySelectorAll(".type-option").forEach((botao) => {
@@ -598,12 +599,15 @@ form.addEventListener("submit", (e) => {
       + doMes.filter((item) => item.tipo === "receita").reduce((s, item) => s + Number(item.valor || 0), 0)
       - doMes.filter((item) => item.tipo === "despesa").reduce((s, item) => s + Number(item.valor || 0), 0);
 
+    const avisoParcelas = parcelasTotal > 1
+      ? " Foram registradas " + parcelasTotal + " parcelas mensais, uma em cada mês. Use o filtro de mês para consultar cada lançamento."
+      : "";
     if (transacao.valor >= 1000) {
-      mostrarReacao("https://media.tumblr.com/tumblr_m5h0f2Mga01r36t23.gif", "Valor alto registrado", "Opa! Esse valor merece uma conferida no orçamento.", "Reação ao registrar um lançamento de R$ 1.000,00 ou mais.");
+      mostrarReacao("https://media.tumblr.com/tumblr_m5h0f2Mga01r36t23.gif", "Valor alto registrado", "Opa! Esse valor merece uma conferida no orçamento." + avisoParcelas, "Reação ao registrar um lançamento de R$ 1.000,00 ou mais.");
     } else if (saldoDepois > 0) {
-      mostrarReacao("https://www.cuponomia.com.br/blog/wp-content/uploads/2016/05/gif_julius2.gif", "Saldo no positivo!", "Aí sim! Seu saldo voltou para o positivo.", "Seu saldo passou de zero para um valor positivo.");
+      mostrarReacao("https://www.cuponomia.com.br/blog/wp-content/uploads/2016/05/gif_julius2.gif", "Saldo no positivo!", "Aí sim! Seu saldo voltou para o positivo." + avisoParcelas, "Seu saldo passou de zero para um valor positivo.");
     } else {
-      mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", parcelasTotal > 1 ? "A compra foi dividida em " + parcelasTotal + " parcelas mensais." : "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
+      mostrarReacao("https://media.tenor.com/_m6ggi9FSEUAAAAM/really-seriously.gif", "Lançamento registrado!", parcelasTotal > 1 ? "A compra foi dividida em " + parcelasTotal + " parcelas mensais, já distribuídas pelos meses correspondentes." : "Pronto! Mais uma movimentação anotada.", "Confirmação de lançamento salvo.");
     }
 
   } catch (error) {
