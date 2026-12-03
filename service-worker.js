@@ -1,4 +1,4 @@
-const CACHE_NAME = "owlwise-app-v18";
+const CACHE_NAME = "owlwise-app-v19";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const APP_FILES = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/cea-pay.png",
 ];
 
 self.addEventListener("install", (event) => {

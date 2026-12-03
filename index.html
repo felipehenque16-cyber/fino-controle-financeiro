@@ -168,9 +168,12 @@
           </label>
           <label class="field">
             <span>Categoria</span>
-            <select id="categoria">
-              <option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option>
-            </select>
+            <div id="categorySelectWrap" class="category-select-wrap">
+              <span id="categoryPickerMark" class="category-picker-mark" aria-hidden="true" hidden></span>
+              <select id="categoria">
+                <option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option>
+              </select>
+            </div>
           </label>
           <div class="field">
             <span id="bankFieldLabel">Banco / instituição <small class="optional-note">opcional</small></span>
@@ -184,10 +187,11 @@
                 <button class="bank-option" type="button" role="option" data-bank-value="iti" aria-selected="false"><span class="bank-option-mark"></span><span>iti</span></button>
                 <button class="bank-option" type="button" role="option" data-bank-value="Magalu" aria-selected="false"><span class="bank-option-mark"></span><span>Magalu</span></button>
                 <button class="bank-option" type="button" role="option" data-bank-value="Itaú" aria-selected="false"><span class="bank-option-mark"></span><span>Itaú</span></button>
+                <button class="bank-option" type="button" role="option" data-bank-value="CEA Pay" aria-selected="false"><span class="bank-option-mark"></span><span>CEA Pay</span></button>
                 <button class="bank-option" type="button" role="option" data-bank-value="Outro" aria-selected="false"><span class="bank-option-mark"></span><span>Outro</span></button>
               </div>
               <select id="banco" class="sr-only" aria-hidden="true" tabindex="-1">
-                <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="Outro">Outro</option>
+                <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="CEA Pay">CEA Pay</option><option value="Outro">Outro</option>
               </select>
             </div>
           </div>

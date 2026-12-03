@@ -27,6 +27,8 @@ const listaLimites = document.getElementById("listaLimites");
 const novaCategoria = document.getElementById("novaCategoria");
 const erroCategorias = document.getElementById("erroCategorias");
 const selectCategoria = document.getElementById("categoria");
+const categorySelectWrap = document.getElementById("categorySelectWrap");
+const categoryPickerMark = document.getElementById("categoryPickerMark");
 const selectBanco = document.getElementById("banco");
 const bankSelectWrap = document.getElementById("bankSelectWrap");
 const bankPickerMark = document.getElementById("bankPickerMark");
@@ -45,6 +47,9 @@ const outroBancoInput = document.getElementById("outroBanco");
 function bankLogoSvg(bank) {
   const key = String(bank || "").toLocaleLowerCase("pt-BR");
   const suffix = ++bankLogoSequence;
+  if (["cea pay", "c&a pay", "cea"].includes(key)) {
+    return '<img class="bank-logo-image" src="./icons/cea-pay.png" alt="" aria-hidden="true">';
+  }
   if (key === "itaú" || key === "itau") {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#ec7000"/><rect x="4" y="5" width="16" height="14" rx="4" fill="#0a1e6e"/><text x="12" y="14.5" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="700" font-family="Arial,sans-serif">itaú</text></svg>';
   }
@@ -57,10 +62,26 @@ function bankLogoSvg(bank) {
   return "";
 }
 
+function categoryIconSvg(category) {
+  const key = String(category || "").trim().toLocaleLowerCase("pt-BR");
+  if (key !== "aluguel" && key !== "moradia") return "";
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg>';
+}
+
+function updateCategoryPickerMark() {
+  const icon = categoryIconSvg(selectCategoria.value);
+  categoryPickerMark.innerHTML = icon;
+  categoryPickerMark.hidden = !icon;
+  categorySelectWrap.classList.toggle("has-category-mark", Boolean(icon));
+}
+
+selectCategoria.addEventListener("change", updateCategoryPickerMark);
+
 function updateBankPickerMark() {
   const logo = bankLogoSvg(selectBanco.value);
   bankPickerMark.innerHTML = logo;
   bankPickerMark.hidden = !logo;
+  bankSelectWrap.classList.toggle("has-bank-mark", Boolean(logo));
   bankPickerLabel.textContent = selectBanco.selectedOptions[0]?.textContent || "Não informar";
   bankOptionsList.querySelectorAll("[data-bank-value]").forEach((option) => {
     const isSelected = option.dataset.bankValue === selectBanco.value;
@@ -302,6 +323,7 @@ function renderOpcoesCategoria() {
     selectCategoria.append(option);
   });
   if (categorias.includes(selecionada)) selectCategoria.value = selecionada;
+  updateCategoryPickerMark();
 }
 
 function renderListaLimites() {
@@ -312,7 +334,14 @@ function renderListaLimites() {
 
     const label = document.createElement("label");
     label.htmlFor = `limite-categoria-${index}`;
-    label.textContent = categoria;
+    const icone = categoryIconSvg(categoria);
+    if (icone) {
+      const marca = document.createElement("span");
+      marca.className = "category-house-icon";
+      marca.innerHTML = icone;
+      label.append(marca);
+    }
+    label.append(document.createTextNode(categoria));
 
     const valor = document.createElement("div");
     valor.className = "budget-amount";
@@ -560,6 +589,40 @@ lista.addEventListener("click", (e) => {
   }
 });
 
+lista.addEventListener("change", (e) => {
+  const check = e.target.closest("[data-marcar-transacao-paga]");
+  if (!check) return;
+  const transacao = transacoes.find((item) => String(item.id) === check.dataset.marcarTransacaoPaga);
+  if (!transacao || transacao.tipo !== "despesa") return;
+  const estavaPaga = transacao.paga === true;
+  const conta = transacao.recorrenciaId == null ? null : contasFixas.find((item) => String(item.id) === String(transacao.recorrenciaId));
+  const mesesAnteriores = conta && Array.isArray(conta.mesesPagos) ? [...conta.mesesPagos] : null;
+  const mes = transacao.recorrenciaMes || transacao.data.slice(0, 7);
+  transacao.paga = check.checked;
+  if (conta) {
+    const mesesPagos = new Set(mesesAnteriores || []);
+    if (check.checked) mesesPagos.add(mes);
+    else mesesPagos.delete(mes);
+    if (mesesPagos.size) conta.mesesPagos = [...mesesPagos];
+    else delete conta.mesesPagos;
+  }
+  try {
+    salvarTransacoes();
+    if (conta) salvarContasFixas();
+    limparErro(appError);
+    render();
+  } catch {
+    if (estavaPaga) transacao.paga = true;
+    else delete transacao.paga;
+    if (conta) {
+      if (mesesAnteriores) conta.mesesPagos = mesesAnteriores;
+      else delete conta.mesesPagos;
+    }
+    mostrarErro(appError, "Não foi possível salvar o status desta conta.");
+    render();
+  }
+});
+
 filtroMes.addEventListener("change", render);
 
 // ---------- Renderização ----------
@@ -654,7 +717,8 @@ function renderContasFixas() {
   contasFixas.forEach((conta) => {
     const linha = document.createElement("article");
     linha.className = "recurring-item";
-    const paga = Array.isArray(conta.mesesPagos) && conta.mesesPagos.includes(mes);
+    const lancamentoMes = transacoes.find((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
+    const paga = (Array.isArray(conta.mesesPagos) && conta.mesesPagos.includes(mes)) || lancamentoMes?.paga === true;
     linha.classList.toggle("is-paid", paga);
     const info = document.createElement("div");
     info.className = "recurring-item-info";
@@ -679,7 +743,7 @@ function renderContasFixas() {
     const rotuloPaga = document.createElement("span");
     rotuloPaga.textContent = "Paga";
     controlePaga.append(checkPaga, rotuloPaga);
-    const lancada = transacoes.some((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
+    const lancada = Boolean(lancamentoMes);
     const lancar = document.createElement("button");
     lancar.type = "button";
     lancar.className = "recurring-launch";
@@ -705,21 +769,29 @@ listaContasFixas.addEventListener("change", (e) => {
   if (!conta) return;
   const mesesAnteriores = Array.isArray(conta.mesesPagos) ? [...conta.mesesPagos] : null;
   const mes = check.dataset.mes;
+  const lancamentoMes = transacoes.find((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
+  const lancamentoEstavaPago = lancamentoMes?.paga === true;
   const mesesPagos = new Set(mesesAnteriores || []);
   if (check.checked) mesesPagos.add(mes);
   else mesesPagos.delete(mes);
   if (mesesPagos.size) conta.mesesPagos = [...mesesPagos];
   else delete conta.mesesPagos;
+  if (lancamentoMes) lancamentoMes.paga = check.checked;
   try {
     salvarContasFixas();
+    if (lancamentoMes) salvarTransacoes();
     feedbackContasFixas.hidden = true;
     renderContasFixas();
   } catch {
     if (mesesAnteriores) conta.mesesPagos = mesesAnteriores;
     else delete conta.mesesPagos;
+    if (lancamentoMes) {
+      if (lancamentoEstavaPago) lancamentoMes.paga = true;
+      else delete lancamentoMes.paga;
+    }
     feedbackContasFixas.textContent = "Não foi possível salvar esta alteração neste aparelho.";
     feedbackContasFixas.hidden = false;
-    check.checked = Boolean(mesesAnteriores?.includes(mes));
+    check.checked = Boolean(mesesAnteriores?.includes(mes) || lancamentoEstavaPago);
   }
 });
 
@@ -761,7 +833,7 @@ listaContasFixas.addEventListener("click", (e) => {
     const [ano, mes] = filtroMes.value.split("-").map(Number);
     const dia = Math.min(conta.dia, new Date(ano, mes, 0).getDate());
     const data = ano + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
-    const nova = { id: Date.now(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value };
+    const nova = { id: Date.now(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value, ...(conta.mesesPagos?.includes(filtroMes.value) ? { paga: true } : {}) };
     transacoes.push(nova);
     try {
       salvarTransacoes();
@@ -857,6 +929,9 @@ function renderLista(itens) {
   }
   itens.forEach((t) => {
     const li = document.createElement("li");
+    const contaRecorrente = t.recorrenciaId == null ? null : contasFixas.find((item) => String(item.id) === String(t.recorrenciaId));
+    const paga = t.paga === true || (Array.isArray(contaRecorrente?.mesesPagos) && contaRecorrente.mesesPagos.includes(t.recorrenciaMes || t.data.slice(0, 7)));
+    li.classList.toggle("is-paid", t.tipo === "despesa" && paga);
 
     const info = document.createElement("div");
     info.className = "info";
@@ -868,7 +943,16 @@ function renderLista(itens) {
     const [a, m, d] = t.data.split("-");
     const categoriaData = document.createElement("span");
     categoriaData.className = "transaction-detail-text";
-    categoriaData.textContent = [t.categoria, `${d}/${m}/${a}`].filter(Boolean).join(" · ");
+    const categoryIcon = categoryIconSvg(t.categoria);
+    if (categoryIcon) {
+      const mark = document.createElement("span");
+      mark.className = "category-house-icon";
+      mark.innerHTML = categoryIcon;
+      categoriaData.append(mark);
+    }
+    const categoryLabel = document.createElement("span");
+    categoryLabel.textContent = [t.categoria, `${d}/${m}/${a}`].filter(Boolean).join(" · ");
+    categoriaData.append(categoryLabel);
     detalhe.append(categoriaData);
     if (t.banco) {
       const bancoInfo = document.createElement("span");
@@ -887,6 +971,19 @@ function renderLista(itens) {
       detalhe.append(bancoInfo);
     }
     info.append(nome, detalhe);
+    if (t.tipo === "despesa") {
+      const paidControl = document.createElement("label");
+      paidControl.className = "transaction-paid-control" + (paga ? " is-paid" : "");
+      const paidCheck = document.createElement("input");
+      paidCheck.type = "checkbox";
+      paidCheck.checked = paga;
+      paidCheck.dataset.marcarTransacaoPaga = t.id;
+      paidCheck.setAttribute("aria-label", `${paga ? "Desmarcar" : "Marcar"} ${t.descricao} como paga`);
+      const paidLabel = document.createElement("span");
+      paidLabel.textContent = "Paga";
+      paidControl.append(paidCheck, paidLabel);
+      info.append(paidControl);
+    }
 
     const valor = document.createElement("span");
     valor.className = "valor " + (t.tipo === "receita" ? "verde" : "vermelho");
@@ -933,7 +1030,14 @@ function renderCategorias(itens) {
     const txt = document.createElement("div");
     txt.className = "barra-txt";
     const esq = document.createElement("span");
-    esq.textContent = categoria;
+    const categoryIcon = categoryIconSvg(categoria);
+    if (categoryIcon) {
+      const mark = document.createElement("span");
+      mark.className = "category-house-icon";
+      mark.innerHTML = categoryIcon;
+      esq.append(mark);
+    }
+    esq.append(document.createTextNode(categoria));
     const dir = document.createElement("span");
     dir.textContent =
       limite > 0

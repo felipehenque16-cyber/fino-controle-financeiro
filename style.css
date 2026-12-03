@@ -996,6 +996,10 @@ body { background:#f6f7f6; }
 .bank-picker-mark,.bank-option-mark { position:static;display:grid;flex:0 0 30px;width:30px;height:30px;place-items:center;overflow:hidden;border-radius:7px;transform:none; }
 .bank-picker-mark[hidden] { display:none; }
 .bank-picker-mark svg,.bank-option-mark svg,.bank-mark svg { display:block;width:100%;height:100%; }
+.bank-picker-mark img,.bank-option-mark img,.bank-mark img { display:block;width:100%;height:100%;object-fit:cover; }
+.bank-picker-mark:has(img) { width:62px;flex-basis:62px;border-radius:6px; }
+.bank-option-mark:has(img) { width:56px;height:27px;flex-basis:56px;border-radius:5px; }
+.transaction-bank .bank-mark:has(img) { width:42px;height:18px;flex-basis:42px;border-radius:4px; }
 .bank-select-chevron { margin-left:auto;color:#81917f; }
 .bank-options-list { position:absolute;z-index:40;top:calc(100% + 5px);left:0;width:100%;padding:4px;border:1px solid #e1e7e3;border-radius:11px;background:#fff;box-shadow:0 10px 24px rgb(23 49 35 / 12%); }
 .bank-option { display:flex;align-items:center;gap:9px;width:100%;min-height:39px;padding:4px 6px;border:0;border-radius:7px;background:transparent;color:#34493b;text-align:left;font-size:.77rem; }
@@ -1004,7 +1008,18 @@ body { background:#f6f7f6; }
 .bank-option .bank-option-mark { flex-basis:27px;width:27px;height:27px; }
 .bank-option:focus-visible,.bank-select-trigger:focus-visible { outline:2px solid #83aa91;outline-offset:1px; }
 .transaction-details { display:flex!important;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-top:4px!important;color:#87938a!important;font-size:.7rem!important; }
-.transaction-detail-text { color:inherit; }
+.transaction-detail-text { display:inline-flex;align-items:center;gap:5px;color:inherit; }
+.category-house-icon { display:inline-flex;flex:0 0 auto;align-items:center;color:#547953;vertical-align:middle; }
+.category-house-icon svg { display:block;width:14px;height:14px; }
+.transaction-paid-control { display:inline-flex;align-items:center;gap:6px;margin-top:6px;color:#7d887f;font-size:.68rem;cursor:pointer;user-select:none; }
+.transaction-paid-control input { width:15px;height:15px;margin:0;accent-color:#416744;cursor:pointer; }
+.transaction-paid-control.is-paid { color:#416744;font-weight:700; }
+li.is-paid .info > span:first-child { color:#55745e; }
+.category-select-wrap { position:relative; }
+.category-select-wrap.has-category-mark select { padding-left:39px; }
+.category-picker-mark { position:absolute;z-index:1;top:50%;left:10px;display:grid;width:20px;height:20px;place-items:center;transform:translateY(-50%);color:#547953;pointer-events:none; }
+.category-picker-mark[hidden] { display:none; }
+.category-picker-mark svg { display:block;width:19px;height:19px; }
 .transaction-bank { display:inline-flex;align-items:center;gap:5px;color:#526b5b; }
 .transaction-bank .bank-mark { display:grid;width:18px;height:18px;flex-basis:18px;border-radius:5px; }
 .transaction-bank .bank-mark svg { width:18px;height:18px; }
