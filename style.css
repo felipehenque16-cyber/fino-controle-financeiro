@@ -544,6 +544,10 @@ form#form { grid-template-columns:1.45fr .85fr .9fr 1fr 1.15fr 1fr auto; }
 .recurring-item-info small { color:#8b958d; font-size:.67rem; }
 .recurring-value { color:var(--text); font:700 .82rem "Manrope",sans-serif; white-space:nowrap; }
 .recurring-item-actions { display:flex; align-items:center; gap:7px; }
+.recurring-item.is-paid { border-color:#dce9d9; background:#fcfefb; }
+.recurring-paid-check { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border:1px solid #e6ebe3; border-radius:9px; background:#fff; color:#7d887f; font-size:.68rem; cursor:pointer; user-select:none; }
+.recurring-paid-check input { width:15px; height:15px; margin:0; accent-color:#416744; cursor:pointer; }
+.recurring-paid-check.is-paid { border-color:#dce8d5; background:#eff5e9; color:#416744; font-weight:700; }
 .recurring-launch { padding:8px 10px; border:1px solid #dfe9d4; border-radius:9px; background:#f5f9ef; color:#58783b; font-size:.68rem; font-weight:700; }
 .recurring-launch:disabled { border-color:#e8ece5; background:#f7f8f6; color:#929b92; cursor:default; }
 .recurring-delete { width:29px; height:29px; border:1px solid #eee9e6; border-radius:8px; background:#fff; color:#9b7770; font-size:1.1rem; }

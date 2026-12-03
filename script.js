@@ -631,6 +631,7 @@ function renderVisaoMes(itens) {
 function renderContasFixas() {
   const mes = filtroMes.value;
   const [ano, numeroMes] = mes.split("-").map(Number);
+  const nomeMes = new Date(ano, numeroMes - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const nomes = categorias;
   const anterior = selectContaFixaCategoria.value;
   selectContaFixaCategoria.replaceChildren();
@@ -653,6 +654,8 @@ function renderContasFixas() {
   contasFixas.forEach((conta) => {
     const linha = document.createElement("article");
     linha.className = "recurring-item";
+    const paga = Array.isArray(conta.mesesPagos) && conta.mesesPagos.includes(mes);
+    linha.classList.toggle("is-paid", paga);
     const info = document.createElement("div");
     info.className = "recurring-item-info";
     const nome = document.createElement("strong");
@@ -665,6 +668,17 @@ function renderContasFixas() {
     valor.textContent = moeda(conta.valor);
     const acoes = document.createElement("div");
     acoes.className = "recurring-item-actions";
+    const controlePaga = document.createElement("label");
+    controlePaga.className = "recurring-paid-check" + (paga ? " is-paid" : "");
+    const checkPaga = document.createElement("input");
+    checkPaga.type = "checkbox";
+    checkPaga.checked = paga;
+    checkPaga.dataset.marcarContaPaga = conta.id;
+    checkPaga.dataset.mes = mes;
+    checkPaga.setAttribute("aria-label", `${paga ? "Desmarcar" : "Marcar"} ${conta.descricao} como paga em ${nomeMes}`);
+    const rotuloPaga = document.createElement("span");
+    rotuloPaga.textContent = "Paga";
+    controlePaga.append(checkPaga, rotuloPaga);
     const lancada = transacoes.some((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
     const lancar = document.createElement("button");
     lancar.type = "button";
@@ -678,11 +692,36 @@ function renderContasFixas() {
     excluir.dataset.excluirConta = conta.id;
     excluir.setAttribute("aria-label", "Excluir " + conta.descricao);
     excluir.textContent = "×";
-    acoes.append(lancar, excluir);
+    acoes.append(controlePaga, lancar, excluir);
     linha.append(info, valor, acoes);
     listaContasFixas.append(linha);
   });
 }
+
+listaContasFixas.addEventListener("change", (e) => {
+  const check = e.target.closest("[data-marcar-conta-paga]");
+  if (!check) return;
+  const conta = contasFixas.find((item) => String(item.id) === check.dataset.marcarContaPaga);
+  if (!conta) return;
+  const mesesAnteriores = Array.isArray(conta.mesesPagos) ? [...conta.mesesPagos] : null;
+  const mes = check.dataset.mes;
+  const mesesPagos = new Set(mesesAnteriores || []);
+  if (check.checked) mesesPagos.add(mes);
+  else mesesPagos.delete(mes);
+  if (mesesPagos.size) conta.mesesPagos = [...mesesPagos];
+  else delete conta.mesesPagos;
+  try {
+    salvarContasFixas();
+    feedbackContasFixas.hidden = true;
+    renderContasFixas();
+  } catch {
+    if (mesesAnteriores) conta.mesesPagos = mesesAnteriores;
+    else delete conta.mesesPagos;
+    feedbackContasFixas.textContent = "Não foi possível salvar esta alteração neste aparelho.";
+    feedbackContasFixas.hidden = false;
+    check.checked = Boolean(mesesAnteriores?.includes(mes));
+  }
+});
 
 formContaFixa.addEventListener("submit", (e) => {
   e.preventDefault();

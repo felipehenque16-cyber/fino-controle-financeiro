@@ -1,4 +1,4 @@
-const CACHE_NAME = "owlwise-app-v17";
+const CACHE_NAME = "owlwise-app-v18";
 const APP_FILES = [
   "./",
   "./index.html",
