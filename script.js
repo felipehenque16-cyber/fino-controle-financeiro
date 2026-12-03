@@ -40,6 +40,7 @@ const formContaFixa = document.getElementById("formContaFixa");
 const listaContasFixas = document.getElementById("listaContasFixas");
 const selectContaFixaCategoria = document.getElementById("contaFixaCategoria");
 const feedbackContasFixas = document.getElementById("contasFixasFeedback");
+const contaFixaPagaMes = document.getElementById("contaFixaPagaMes");
 
 const campoOutroBanco = document.getElementById("campoOutroBanco");
 const outroBancoInput = document.getElementById("outroBanco");
@@ -802,7 +803,7 @@ formContaFixa.addEventListener("submit", (e) => {
   const dia = Number(document.getElementById("contaFixaDia").value);
   const categoria = selectContaFixaCategoria.value;
   if (!descricao || !Number.isFinite(valor) || valor <= 0 || !Number.isInteger(dia) || dia < 1 || dia > 31) return;
-  const nova = { id: Date.now(), descricao, valor, dia, categoria };
+  const nova = { id: Date.now(), descricao, valor, dia, categoria, ...(contaFixaPagaMes.checked ? { mesesPagos: [filtroMes.value] } : {}) };
   contasFixas.push(nova);
   try {
     salvarContasFixas();
