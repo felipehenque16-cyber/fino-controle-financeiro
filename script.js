@@ -39,6 +39,7 @@ let bankLogoSequence = 0;
 const formContaFixa = document.getElementById("formContaFixa");
 const listaContasFixas = document.getElementById("listaContasFixas");
 const selectContaFixaCategoria = document.getElementById("contaFixaCategoria");
+const campoContaFixaParcelas = document.getElementById("contaFixaParcelas");
 const feedbackContasFixas = document.getElementById("contasFixasFeedback");
 
 const campoOutroBanco = document.getElementById("campoOutroBanco");
@@ -681,13 +682,18 @@ function renderContasFixas() {
   contasFixas.forEach((conta) => {
     const linha = document.createElement("article");
     linha.className = "recurring-item";
-    const lancamentoMes = transacoes.find((t) => String(t.recorrenciaId) === String(conta.id) && t.recorrenciaMes === mes);
+    const lancamentosConta = transacoes.filter((t) => String(t.recorrenciaId) === String(conta.id));
+    const lancamentoMes = lancamentosConta.find((t) => t.recorrenciaMes === mes);
+    const totalParcelas = Number(conta.parcelasTotal);
+    const temLimiteParcelas = Number.isInteger(totalParcelas) && totalParcelas > 0;
+    const parcelasLancadas = lancamentosConta.length;
+    const parcelasConcluidas = temLimiteParcelas && parcelasLancadas >= totalParcelas;
     const info = document.createElement("div");
     info.className = "recurring-item-info";
     const nome = document.createElement("strong");
     nome.textContent = conta.descricao;
     const detalhe = document.createElement("small");
-    detalhe.textContent = conta.categoria + " · vence dia " + conta.dia;
+    detalhe.textContent = conta.categoria + " · vence dia " + conta.dia + (temLimiteParcelas ? " · " + Math.min(parcelasLancadas, totalParcelas) + " de " + totalParcelas + " parcelas" : "");
     info.append(nome, detalhe);
     const valor = document.createElement("strong");
     valor.className = "recurring-value";
@@ -699,8 +705,8 @@ function renderContasFixas() {
     lancar.type = "button";
     lancar.className = "recurring-launch";
     lancar.dataset.lancarConta = conta.id;
-    lancar.disabled = lancada;
-    lancar.textContent = lancada ? "Lançada neste mês" : "Lançar no mês";
+    lancar.disabled = lancada || parcelasConcluidas;
+    lancar.textContent = parcelasConcluidas ? "Parcelas concluídas" : lancada ? "Lançada neste mês" : "Lançar no mês";
     const excluir = document.createElement("button");
     excluir.type = "button";
     excluir.className = "recurring-delete";
@@ -719,8 +725,10 @@ formContaFixa.addEventListener("submit", (e) => {
   const valor = Number(document.getElementById("contaFixaValor").value);
   const dia = Number(document.getElementById("contaFixaDia").value);
   const categoria = selectContaFixaCategoria.value;
-  if (!descricao || !Number.isFinite(valor) || valor <= 0 || !Number.isInteger(dia) || dia < 1 || dia > 31) return;
-  const nova = { id: Date.now(), descricao, valor, dia, categoria };
+  const parcelasRaw = campoContaFixaParcelas.value.trim();
+  const parcelasTotal = parcelasRaw ? Number(parcelasRaw) : null;
+  if (!descricao || !Number.isFinite(valor) || valor <= 0 || !Number.isInteger(dia) || dia < 1 || dia > 31 || (parcelasTotal !== null && (!Number.isInteger(parcelasTotal) || parcelasTotal < 1 || parcelasTotal > 360))) return;
+  const nova = { id: Date.now(), descricao, valor, dia, categoria, ...(parcelasTotal !== null ? { parcelasTotal } : {}) };
   contasFixas.push(nova);
   try {
     salvarContasFixas();

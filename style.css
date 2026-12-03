@@ -1030,3 +1030,27 @@ body { background:#f6f7f6; }
 .transaction-bank .bank-mark svg { width:18px;height:18px; }
 @media(max-width:650px) { .calendar-popover { width:min(276px,calc(100vw - 38px)); } }
 
+
+
+/* Formulário recorrente com CTA OwlWise e limite de parcelas. */
+#formContaFixa.recurring-form { grid-template-columns:minmax(170px,1.25fr) minmax(110px,.8fr) minmax(130px,1fr) minmax(105px,.65fr) minmax(110px,.72fr) auto; gap:10px; }
+#formContaFixa .recurring-save-button {
+  display:flex!important;align-items:center;justify-content:center;gap:10px;
+  min-height:46px!important;padding:0 16px!important;
+  border:1px solid #173f32!important;border-radius:12px!important;
+  background:#173f32!important;color:#fff!important;
+  box-shadow:0 5px 13px rgb(23 63 50 / 16%)!important;
+  font-size:.78rem!important;font-weight:700!important;white-space:nowrap;
+  transition:background .18s,transform .18s,box-shadow .18s;
+}
+#formContaFixa .recurring-save-button:hover { background:#245844!important;box-shadow:0 7px 16px rgb(23 63 50 / 20%)!important;transform:translateY(-1px); }
+#formContaFixa .recurring-save-button:focus-visible { outline:2px solid #83aa91;outline-offset:3px; }
+#formContaFixa .recurring-save-plus { display:inline-grid;width:24px;height:24px;place-items:center;margin:0!important;border-radius:50%;background:#315b47;color:#e4f1e4!important;font-size:1rem;line-height:1; }
+@media(max-width:1100px) {
+  #formContaFixa.recurring-form { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #formContaFixa .recurring-save-button { grid-column:1 / -1;justify-self:start; }
+}
+@media(max-width:600px) {
+  #formContaFixa.recurring-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #formContaFixa .recurring-save-button { grid-column:1 / -1;justify-self:stretch;width:100%; }
+}
