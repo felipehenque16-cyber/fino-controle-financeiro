@@ -1,0 +1,10 @@
+title = "OwlWise Finanças — Gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Firebase Web API key is public client configuration; restrict it by HTTP referrer and API in Google Cloud."
+paths = ['''(^|/)firebase-config\.js$''']
+regexTarget = "line"
+regexes = ['''apiKey\s*:\s*"AIza[0-9A-Za-z_-]{35}"''']
