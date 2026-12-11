@@ -3,8 +3,12 @@ title = "OwlWise Finanças — Gitleaks"
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Firebase Web API key is public client configuration; restrict it by HTTP referrer and API in Google Cloud."
-paths = ['''(^|/)firebase-config\.js$''']
-regexTarget = "line"
-regexes = ['''apiKey\s*:\s*"AIza[0-9A-Za-z_-]{35}"''']
+[[rules]]
+id = "gcp-api-key"
+
+  [[rules.allowlists]]
+  description = "The Firebase Web API key in the client config is public by design; restrict it by referrer and API in Google Cloud."
+  condition = "AND"
+  paths = ['''(^|/)firebase-config\.js$''']
+  regexTarget = "line"
+  regexes = ['''apiKey\s*:\s*"AIza[0-9A-Za-z_-]{35}"''']
