@@ -1,1 +1,28 @@
-.env.local
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Credenciais e chaves privadas
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Configuração e estado local de ferramentas
+.firebase/
+.vercel/
+.DS_Store
+Thumbs.db
+
+# Logs e arquivos temporários
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
