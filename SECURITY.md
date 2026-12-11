@@ -13,6 +13,7 @@ Uma aplicação estática não consegue proteger segredos de servidor, criar coo
 - Escritas de perfil e transação passam por validações de estrutura, tipos, limites básicos e campos permitidos.
 - Caminhos e documentos fora desses dois formatos são negados.
 - O `.gitignore` agora cobre arquivos de ambiente, credenciais de serviço, chaves privadas, logs e estado local.
+- Foi adicionado `vercel.json` com CSP, HSTS, proteção contra MIME sniffing, framing, política de referência e permissões desnecessárias.
 - O workflow de varredura Gitleaks examina todos os refs/histórico alcançável em pushes, pull requests, execução manual e agenda semanal. A varredura integral percorreu 95 commits e identificou uma chave `AIza...` no histórico, no arquivo `firebase-config.js`; a revisão confirmou que é a chave Web pública do Firebase, esperada no cliente. A exceção em `.gitleaks.toml` é limitada ao padrão `apiKey` no arquivo de configuração; após aplicá-la, a varredura integral terminou sem outros vazamentos detectados.
 
 **Importante:** atualizar `firestore.rules` no GitHub não publica as regras no Firebase. Elas precisam ser publicadas no Firebase Console ou via Firebase CLI. Até a publicação, as regras ativas no projeto Firebase continuam sendo as antigas.
@@ -28,7 +29,7 @@ Uma aplicação estática não consegue proteger segredos de servidor, criar coo
 | 5. Segredos no histórico Git | Gitleaks percorreu 95 commits e encontrou somente a chave Firebase Web pública em `firebase-config.js`. Com a exceção restrita ao campo `apiKey` desse arquivo, a varredura integral concluiu com sucesso e sem outros vazamentos. Restrinja a chave Web por domínio e APIs no Google Cloud. Os alertas nativos do GitHub não puderam ser consultados pelo conector. |
 | 6. Arquivos sensíveis públicos | A listagem atual contém arquivos-fonte, ícones e documentação. Não foram identificados arquivos de credenciais de serviço na árvore atual. O histórico inteiro e artefatos de deploy ainda precisam de verificação automática. |
 | 7. Banco e consultas parametrizadas | Não há SQL nem servidor próprio. O app usa Firestore SDK e regras de segurança; regras mais restritas preparadas neste commit. |
-| 8. HTTPS, CORS e cabeçalhos | A hospedagem fornece HTTPS. CORS e cabeçalhos HTTP são configurados na hospedagem/servidor, não no JavaScript. GitHub Pages não oferece configuração geral de cabeçalhos por arquivo no repositório. |
+| 8. HTTPS, CORS e cabeçalhos | `vercel.json` agora define CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy e Permissions-Policy para Vercel. Não há API própria para configurar CORS; Firebase controla CORS de seus endpoints. O arquivo `vercel.json` não é aplicado pelo GitHub Pages. A política CSP precisa de teste funcional de login e recursos no navegador. |
 | 9. Rate limiting | Não há endpoint próprio. Limite confiável exige backend; Firebase App Check e quotas do Firebase podem reduzir abuso, mas não substituem rate limiting por usuário. |
 | 10. Validação server-side e uploads | Há validações no cliente; não há upload. Validação autoritativa requer backend ou regras Firestore. |
 | 11. XSS e CSRF | Não foram encontrados eval(), document.write() ou handlers inline. Os usos de innerHTML revisados montam SVG/ícones fixos; conteúdo digitado é inserido com textContent. CSRF não se aplica como em sessão cookie tradicional neste fluxo Firebase, mas XSS continua sendo risco. |
@@ -47,7 +48,7 @@ Uma aplicação estática não consegue proteger segredos de servidor, criar coo
 
 ## Limitações e próximos passos para proteção completa
 
-Para cookies HttpOnly/Secure/SameSite, rate limiting, logs de auditoria, validação server-side, redefinição de senha própria e qualquer rota administrativa, é necessário introduzir um backend (por exemplo, Cloud Functions/Cloud Run) e definir sua hospedagem/domínio. Não há como cumprir esses itens com segurança apenas no GitHub Pages.
+Para cookies HttpOnly/Secure/SameSite, rate limiting, logs de auditoria, validação server-side, redefinição de senha própria e qualquer rota administrativa, é necessário introduzir um backend (por exemplo, Cloud Functions/Cloud Run) e definir sua hospedagem/domínio. Não há como cumprir esses itens com segurança apenas no GitHub Pages. Se a publicação usada for GitHub Pages em vez de Vercel, os cabeçalhos em `vercel.json` não serão aplicados.
 
 ## Testes
 
