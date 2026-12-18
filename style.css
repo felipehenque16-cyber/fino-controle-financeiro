@@ -1702,47 +1702,50 @@ body { background:#f6f7f6; }
 @media screen and (max-width: 940px) {
   .workspace { display: block; }
   .sidebar {
-    position: sticky;
-    top: env(safe-area-inset-top, 0px);
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    position: static;
     height: auto;
     padding: 11px 18px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
   .sidebar .brand { margin-left: 0; }
-  .dashboard-nav { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
-  .dashboard-nav a { min-height: 40px; padding: 0 8px; font-size: .76rem; gap: 4px; }
-  .dashboard-nav a span { width: 17px; }
-  .app-header { min-height: 57px; }
-  #nova-transacao, #movimentacoes, #contas, #orcamento {
-    scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px));
+  .dashboard-nav {
+    /* The bottom area includes a place for the phone's home indicator. */
+    position: fixed;
+    z-index: 60;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 7px max(12px, env(safe-area-inset-right, 0px))
+      calc(7px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--border);
+    background: var(--sidebar);
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 9%);
   }
-}
-
-@media screen and (max-width: 720px) {
-  .sidebar {
-    /* Let the brand scroll away while the four tabs stay visible. */
-    --mobile-brand-band: 56px;
-    top: calc(env(safe-area-inset-top, 0px) - var(--mobile-brand-band));
-    display: block;
-    padding: 11px 14px 8px;
-  }
-  .sidebar .brand { height: 37px; margin-bottom: 8px; }
-  .sidebar .brand-mark { width: 37px; height: 37px; }
-  .dashboard-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dashboard-nav a {
     justify-content: center;
     flex-direction: column;
     gap: 2px;
-    min-height: 45px;
+    min-height: 46px;
     padding: 4px 0;
-    font-size: .73rem;
+    font-size: .76rem;
   }
+  .dashboard-nav a span { width: auto; }
+  .app-header { min-height: 57px; }
+  body:has(.dashboard-nav:not([hidden])) {
+    --mobile-nav-height: calc(61px + env(safe-area-inset-bottom, 0px));
+  }
+  .workspace { padding-bottom: var(--mobile-nav-height, 0px); }
+  .owlwise-coach { bottom: calc(16px + var(--mobile-nav-height, env(safe-area-inset-bottom, 0px))); }
+}
+
+@media screen and (max-width: 720px) {
+  .sidebar { padding-inline: 14px; }
+  .sidebar .brand-mark { width: 37px; height: 37px; }
+  .dashboard-nav a { font-size: .73rem; }
   .app-header { position: relative; flex-wrap: wrap; gap: 8px; padding: 9px 14px; }
   .theme-switch label > span { padding-inline: 8px; gap: 5px; }
   .app-header .header-actions { display: contents; }
