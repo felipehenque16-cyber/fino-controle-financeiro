@@ -1,7 +1,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, collection, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const buttonIn = document.getElementById("googleSignIn");
 const buttonOut = document.getElementById("googleSignOut");
@@ -21,11 +21,8 @@ if (!isConfigured) {
   const auth = getAuth(app);
   const db = getFirestore(app);
   await setPersistence(auth, browserLocalPersistence).catch((error) => console.error("Falha ao manter a sessão", error));
-  const ownerKey = "owlwise:cloud-owner";
-  let activeUid = null;
-  let unsubscribers = [];
-  let suppressSave = false;
-  let saveTimer;
+  const storage = window.owlwiseStorage;
+  let session = null;
   let redirectFailed = false;
 
   const setStatus = (message) => { status.textContent = message; };
@@ -52,46 +49,104 @@ if (!isConfigured) {
   const userCollection = (uid) => collection(db, "users", uid, "transactions");
   const profileDoc = (uid) => doc(db, "users", uid, "data", "profile");
 
-  async function persist(snapshot, uid = activeUid) {
-    if (!uid || suppressSave || !navigator.onLine) {
-      if (uid && !navigator.onLine) setStatus("Sem conexão · alterações salvas neste aparelho");
-      return false;
-    }
-    setStatus("Sincronizando…");
-    try {
-      await setDoc(profileDoc(uid), snapshot.profile);
-      const saved = await getDocs(userCollection(uid));
-      const wanted = new Map(snapshot.transactions.map((item) => [String(item.id), item]));
-      const writes = [];
-      saved.forEach((item) => { if (!wanted.has(item.id)) writes.push({ kind: "delete", ref: item.ref }); });
-      for (const transaction of snapshot.transactions) {
-        const id = String(transaction.id);
-        writes.push({ kind: "set", ref: doc(userCollection(uid), id), data: transaction });
-      }
-      for (let offset = 0; offset < writes.length; offset += 400) {
-        const batch = writeBatch(db);
-        writes.slice(offset, offset + 400).forEach((write) => {
-          if (write.kind === "delete") batch.delete(write.ref);
-          else batch.set(write.ref, write.data);
+  const receipts = (uid) => collection(db, "users", uid, "syncReceipts");
+  const snapshotData = (profile, transactions) => ({
+    profile: profile.data() || {},
+    transactions: transactions.docs.map((item) => item.data()),
+  });
+
+  async function sendChange(uid, { id, change }) {
+    const added = change.added || [];
+    // Imports may contain years of data. Each chunk has its own receipt.
+    const chunkSize = 350;
+    for (let offset = 0; offset < Math.max(1, added.length); offset += chunkSize) {
+      const receipt = doc(receipts(uid), id + "-" + offset);
+      const profile = offset === 0 ? change.profile : undefined;
+      const transactions = added.slice(offset, offset + chunkSize);
+      const references = transactions.map((item) => doc(userCollection(uid), String(item.id)));
+
+      await runTransaction(db, async (write) => {
+        if ((await write.get(receipt)).exists()) return;
+
+        const existing = change.import ? await Promise.all(references.map((ref) => write.get(ref))) : [];
+        const importedProfile = change.import && profile ? await write.get(profileDoc(uid)) : null;
+        if (profile && !importedProfile?.exists()) {
+          write.set(profileDoc(uid), profile, { mergeFields: Object.keys(profile) });
+        }
+        transactions.forEach((item, index) => {
+          if (!existing[index]?.exists()) write.set(references[index], item);
         });
-        await batch.commit();
-      }
-      setStatus("Backup atualizado");
-      return true;
-    } catch (error) {
-      console.error("Falha na sincronização OwlWise", error);
-      setStatus("Não foi possível sincronizar · dados continuam neste aparelho");
-      return false;
+        for (const transactionId of change.removed || []) {
+          write.delete(doc(userCollection(uid), String(transactionId)));
+        }
+        // Keep retries idempotent even if Firestore commits before the tab
+        // closes or the connection drops while acknowledging the write.
+        write.set(receipt, { applied: true });
+      });
     }
   }
 
-  window.owlwiseCloud = {
-    save(snapshot) {
-      if (!activeUid || suppressSave) return;
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => persist(snapshot), 700);
-    },
-  };
+  function updateStatus(current) {
+    if (session !== current) return;
+    const pending = storage.pending(current.uid).length > 0;
+    if (!navigator.onLine) setStatus("Sem conexão · alterações salvas neste aparelho");
+    else if (current.error) setStatus("Backup indisponível · dados salvos neste aparelho");
+    else if (pending || !current.confirmed) setStatus("Sincronizando…");
+    else setStatus("Backup atualizado");
+  }
+
+  async function flush(current) {
+    while (session === current && navigator.onLine) {
+      const pending = storage.pending(current.uid);
+      if (!pending.length) return;
+
+      for (const entry of pending) {
+        if (session !== current || !navigator.onLine) return;
+        await sendChange(current.uid, entry);
+      }
+      if (session !== current) return;
+      // Replace the confirmed copy before removing the journal entries, so
+      // a reload at any point can still show and retry the pending changes.
+      const [profile, transactions] = await Promise.all([
+        getDocFromServer(profileDoc(current.uid)), getDocsFromServer(userCollection(current.uid)),
+      ]);
+      if (session !== current) return;
+      current.profile = profile;
+      current.transactions = transactions;
+      storage.confirm(current.uid, snapshotData(profile, transactions), pending);
+      current.confirmed = true;
+      window.owlwiseRefreshLocal();
+    }
+  }
+
+  function schedule(delay = 0) {
+    const current = session;
+    if (!current) return;
+    updateStatus(current);
+    if (current.flushing || !navigator.onLine || !storage.pending(current.uid).length) return;
+    clearTimeout(current.timer);
+    current.timer = setTimeout(async () => {
+      current.flushing = true;
+      try {
+        if (navigator.locks) await navigator.locks.request("owlwise-sync:" + current.uid, () => flush(current));
+        else await flush(current);
+        current.error = false;
+      } catch (error) {
+        console.error("Falha na sincronização OwlWise", error);
+        current.error = true;
+      } finally {
+        current.flushing = false;
+        if (session === current) schedule(current.error ? 15000 : 0);
+      }
+    }, delay);
+  }
+
+  window.owlwiseCloud = { schedule };
+  window.addEventListener("online", () => schedule());
+  window.addEventListener("offline", () => { if (session) updateStatus(session); });
+  window.addEventListener("storage", (event) => {
+    if (session && storage.observes(event.key, session.uid)) schedule();
+  });
 
   buttonIn.addEventListener("click", async () => {
     try {
@@ -106,74 +161,73 @@ if (!isConfigured) {
       }
     }
   });
-  buttonOut.addEventListener("click", () => signOut(auth));
-  window.addEventListener("online", () => { if (activeUid) window.owlwiseCloud.save(window.owlwiseReadLocal()); });
+  buttonOut.addEventListener("click", () => {
+    signOut(auth).catch((error) => {
+      console.error("Falha ao sair do OwlWise", error);
+      setStatus("Não foi possível sair da conta");
+    });
+  });
 
   getRedirectResult(auth).catch((error) => {
     redirectFailed = true;
     console.error("Falha ao concluir login Google", error);
     setStatus(describeAuthError(error));
   });
-  onAuthStateChanged(auth, async (user) => {
-    unsubscribers.forEach((unsubscribe) => unsubscribe());
-    unsubscribers = [];
-    activeUid = user?.uid || null;
+
+  onAuthStateChanged(auth, (user) => {
+    if (session) {
+      clearTimeout(session.timer);
+      session.unsubscribe.forEach((unsubscribe) => unsubscribe());
+    }
+    session = null;
     buttonIn.hidden = Boolean(user);
     buttonOut.hidden = !user;
+
+    try {
+      window.owlwiseSelectAccount(user?.uid || "");
+    } catch (error) {
+      console.error("Falha ao abrir dados locais do OwlWise", error);
+      setStatus("Não foi possível abrir a cópia local do backup");
+      return;
+    }
+
     if (!user) {
-      window.owlwiseCloudUser = null;
       if (!redirectFailed) setStatus("Dados salvos neste aparelho");
       return;
     }
 
-    window.owlwiseCloudUser = { uid: user.uid, name: user.displayName || "", photo: user.photoURL || "" };
     buttonOut.title = `Sair de ${user.displayName || user.email || "sua conta Google"}`;
-    setStatus(`Conectando ${user.displayName || "sua conta"}…`);
-    try {
-      const [profileSnapshot, transactionSnapshot] = await Promise.all([
-        getDoc(profileDoc(user.uid)), getDocs(userCollection(user.uid)),
-      ]);
-      const local = window.owlwiseReadLocal();
-      const previousOwner = localStorage.getItem(ownerKey);
-      const migration = !previousOwner || previousOwner === user.uid ? local : {
-        transactions: [],
-        profile: { income: 0, categories: ["Alimentação", "Moradia", "Transporte", "Lazer", "Saúde", "Salário", "Outros"], limits: {}, fixedBills: [] },
-      };
-      const cloudTransactions = transactionSnapshot.docs.map((item) => item.data());
-      const transactionsById = new Map(cloudTransactions.map((item) => [String(item.id), item]));
-      // A primeira conexão combina os dados locais com os da conta sem duplicar lançamentos.
-      migration.transactions.forEach((item) => { if (!transactionsById.has(String(item.id))) transactionsById.set(String(item.id), item); });
-      const cloudProfile = profileSnapshot.exists() ? profileSnapshot.data() : migration.profile;
-      const merged = { transactions: [...transactionsById.values()], profile: cloudProfile };
-      suppressSave = true;
-      window.owlwiseApplyCloud(merged);
-      suppressSave = false;
-      if (await persist(merged, user.uid)) localStorage.setItem(ownerKey, user.uid);
-
-      unsubscribers.push(onSnapshot(profileDoc(user.uid), (snapshot) => {
-        if (!snapshot.exists()) return;
-        const current = window.owlwiseReadLocal();
-        if (JSON.stringify(current.profile) === JSON.stringify(snapshot.data())) return;
-        suppressSave = true;
-        window.owlwiseApplyCloud({ ...current, profile: snapshot.data() });
-        suppressSave = false;
-        setStatus("Backup atualizado");
-      }));
-      unsubscribers.push(onSnapshot(userCollection(user.uid), (snapshot) => {
-        const current = window.owlwiseReadLocal();
-        const transactions = snapshot.docs.map((item) => item.data()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
-        const localTransactions = [...current.transactions].sort((a, b) => String(a.id).localeCompare(String(b.id)));
-        if (JSON.stringify(localTransactions) === JSON.stringify(transactions)) return;
-        suppressSave = true;
-        window.owlwiseApplyCloud({ ...current, transactions });
-        suppressSave = false;
-        setStatus("Backup atualizado");
-      }));
-      setStatus("Backup atualizado");
-    } catch (error) {
-      suppressSave = false;
-      console.error("Falha ao carregar dados da nuvem", error);
-      setStatus("Falha ao acessar o backup · confira regras e conexão");
+    const current = { uid: user.uid, unsubscribe: [], confirmed: false, error: false };
+    session = current;
+    function refresh() {
+      if (session !== current || !current.profile || !current.transactions) return;
+      try {
+        storage.confirm(user.uid, snapshotData(current.profile, current.transactions));
+        current.confirmed = true;
+        window.owlwiseRefreshLocal();
+      } catch (error) {
+        fail(error);
+      }
+      updateStatus(current);
     }
+    function fail(error) {
+      if (session !== current) return;
+      console.error("Falha ao acessar o backup OwlWise", error);
+      current.error = true;
+      updateStatus(current);
+    }
+
+    const options = { includeMetadataChanges: true };
+    current.unsubscribe.push(onSnapshot(profileDoc(user.uid), options, (snapshot) => {
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      current.profile = snapshot;
+      refresh();
+    }, fail));
+    current.unsubscribe.push(onSnapshot(userCollection(user.uid), options, (snapshot) => {
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      current.transactions = snapshot;
+      refresh();
+    }, fail));
+    schedule();
   });
 }

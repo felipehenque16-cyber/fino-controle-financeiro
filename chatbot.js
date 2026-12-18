@@ -31,7 +31,7 @@
     const incomeExtras = transactions.filter((item) => item.tipo === "receita");
     const expenseTotal = expenses.reduce((sum, item) => sum + Number(item.valor || 0), 0);
     const extraIncome = incomeExtras.reduce((sum, item) => sum + Number(item.valor || 0), 0);
-    const income = Number(profile.income || localStorage.getItem("controle-financeiro:renda") || 0);
+    const income = Number(profile.income || 0);
     const categoryTotals = {};
     expenses.forEach((item) => {
       const category = String(item.categoria || "Outros");

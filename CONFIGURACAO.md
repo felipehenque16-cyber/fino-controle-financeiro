@@ -10,7 +10,9 @@ O app continua guardando os dados neste aparelho e também está vinculado ao ap
 4. Publique o arquivo `firestore.rules` no Firestore Rules.
 5. Publique os arquivos atualizados do site.
 
-Após entrar, os dados locais são combinados com os dados da conta pelo ID das transações. A renda, categorias, limites e contas recorrentes também são copiados. Cada conta Google só pode ler e gravar seu próprio caminho no Firestore. Alterações feitas online são sincronizadas entre dispositivos; alterações feitas sem conexão ficam no aparelho e são enviadas ao reconectar.
+No primeiro acesso, os lançamentos locais são combinados com os dados da conta pelo ID. A renda, as categorias, os limites e as contas recorrentes também entram no backup. Cada conta Google só pode ler e gravar seu próprio caminho no Firestore.
+
+Inclusões e exclusões feitas sem conexão ficam em uma fila no navegador, mesmo após fechar o app. Ao reconectar com a mesma conta, o app envia as alterações pendentes. Aguarde o status **Backup atualizado** antes de limpar os dados do navegador ou trocar de aparelho.
 
 O Firebase Web usa uma chave de configuração pública. Não coloque chaves de conta de serviço no site. As regras `firestore.rules` são essenciais para impedir acesso entre usuários.
 
