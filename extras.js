@@ -1,16 +1,9 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const chaveTransacoes = "controle-financeiro:transacoes";
-  const chaveRenda = "controle-financeiro:renda";
   const moeda = (valor) => Number(valor || 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"});
   const obterDados = () => {
-    let transacoes = [];
-    try {
-      const salvas = JSON.parse(localStorage.getItem(chaveTransacoes) || "[]");
-      if (Array.isArray(salvas)) transacoes = salvas;
-    } catch (erro) { console.warn("Não foi possível ler as transações para o relatório.", erro); }
-    const renda = Math.max(0, Number(localStorage.getItem(chaveRenda)) || 0);
-    return {transacoes, renda};
+    const { transactions, profile } = window.owlwiseReadLocal();
+    return { transacoes: transactions, renda: Math.max(0, Number(profile.income) || 0) };
   };
   const mesSelecionado = () => $("filtroMes")?.value || new Date().toISOString().slice(0,7);
   function atualizarDica() {

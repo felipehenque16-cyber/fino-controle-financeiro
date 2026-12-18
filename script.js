@@ -268,11 +268,6 @@ function carregarTransacoes() {
   }
 }
 
-function salvarTransacoes() {
-  localStorage.setItem(CHAVE, JSON.stringify(transacoes));
-  window.owlwiseSyncLocal?.();
-}
-
 function carregarContasFixas() {
   try {
     const salvas = JSON.parse(localStorage.getItem(CHAVE_CONTAS_FIXAS)) || [];
@@ -283,11 +278,6 @@ function carregarContasFixas() {
   } catch {
     return [];
   }
-}
-
-function salvarContasFixas() {
-  localStorage.setItem(CHAVE_CONTAS_FIXAS, JSON.stringify(contasFixas));
-  window.owlwiseSyncLocal?.();
 }
 
 function carregarRenda() {
@@ -322,10 +312,30 @@ function carregarConfigCategorias() {
   }
 }
 
-let transacoes = carregarTransacoes();
-let renda = carregarRenda();
-let { categorias, limites } = carregarConfigCategorias();
-let contasFixas = carregarContasFixas();
+const configLegada = carregarConfigCategorias();
+const armazenamento = window.owlwiseCreateStorage(localStorage, {
+  transactions: carregarTransacoes(),
+  profile: {
+    income: carregarRenda(), categories: configLegada.categorias,
+    limits: configLegada.limites, fixedBills: carregarContasFixas(),
+  },
+}, {
+  transactions: [],
+  profile: { income: 0, categories: CATEGORIAS_PADRAO, limits: {}, fixedBills: [] },
+});
+window.owlwiseStorage = armazenamento;
+let contaLocal = armazenamento.account();
+const dadosLocais = armazenamento.read(contaLocal);
+let transacoes = dadosLocais.transactions;
+let { income: renda, categories: categorias, limits: limites, fixedBills: contasFixas } = dadosLocais.profile;
+
+function salvarAlteracao(alteracao) {
+  armazenamento.save(contaLocal, alteracao);
+  window.owlwiseCloud?.schedule();
+  if (contaLocal && !navigator.onLine) {
+    document.getElementById("cloudStatus").textContent = "Sem conexão · alterações salvas neste aparelho";
+  }
+}
 let categoriasRascunho = [];
 let limitesRascunho = {};
 
@@ -433,10 +443,9 @@ document.getElementById("formCategorias").addEventListener("submit", (e) => {
 
   const novaConfig = { categorias: categoriasRascunho, limites: novosLimites };
   try {
-    localStorage.setItem(CHAVE_CONFIG_CATEGORIAS, JSON.stringify(novaConfig));
+    salvarAlteracao({ profile: { categories: novaConfig.categorias, limits: novaConfig.limites } });
     categorias = categoriasRascunho;
     limites = novosLimites;
-    window.owlwiseSyncLocal?.();
     renderOpcoesCategoria();
     limparErro(erroCategorias);
     render();
@@ -504,9 +513,8 @@ document.getElementById("formRenda").addEventListener("submit", (e) => {
   if (!(valor > 0)) return;
 
   try {
-    localStorage.setItem(CHAVE_RENDA, String(valor));
+    salvarAlteracao({ profile: { income: valor } });
     renda = valor;
-    window.owlwiseSyncLocal?.();
     render();
     setup.close();
   } catch (error) {
@@ -537,7 +545,7 @@ filtroMes.value = hoje.slice(0, 7);
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const transacao = {
-    id: Date.now(),
+    id: crypto.randomUUID(),
     descricao: document.getElementById("descricao").value.trim(),
     valor: parseFloat(document.getElementById("valor").value),
     tipo: document.getElementById("tipo").value,
@@ -577,7 +585,7 @@ form.addEventListener("submit", (e) => {
   transacoes = [...transacoes, ...transacoesNovas];
 
   try {
-    salvarTransacoes();
+    salvarAlteracao({ added: transacoesNovas });
     form.reset();
     campoData.value = hoje;
     filtroMes.value = mesLancamento;
@@ -624,7 +632,7 @@ lista.addEventListener("click", (e) => {
   transacoes = transacoes.filter((t) => String(t.id) !== btn.dataset.id);
 
   try {
-    salvarTransacoes();
+    salvarAlteracao({ removed: [btn.dataset.id] });
     limparErro(appError);
     render();
   } catch (error) {
@@ -656,28 +664,30 @@ function render() {
   renderCategorias(visiveis);
 }
 
-// Bridge usado pelo módulo Firebase para carregar e sincronizar a cópia da conta.
 window.owlwiseReadLocal = () => ({
   transactions: transacoes,
   profile: { income: renda, categories: categorias, limits: limites, fixedBills: contasFixas },
 });
-window.owlwiseApplyCloud = (snapshot) => {
-  transacoes = Array.isArray(snapshot.transactions) ? snapshot.transactions : [];
-  const profile = snapshot.profile || {};
+window.owlwiseSelectAccount = (uid) => {
+  armazenamento.select(uid, contaLocal);
+  contaLocal = uid;
+  window.owlwiseRefreshLocal();
+};
+window.owlwiseRefreshLocal = () => {
+  const { transactions, profile } = armazenamento.read(contaLocal);
+  transacoes = transactions;
   renda = Number(profile.income) || 0;
   categorias = Array.isArray(profile.categories) ? profile.categories : [...CATEGORIAS_PADRAO];
   limites = profile.limits && typeof profile.limits === "object" ? profile.limits : {};
   contasFixas = Array.isArray(profile.fixedBills) ? profile.fixedBills : [];
-  localStorage.setItem(CHAVE, JSON.stringify(transacoes));
-  localStorage.setItem(CHAVE_RENDA, String(renda));
-  localStorage.setItem(CHAVE_CONTAS_FIXAS, JSON.stringify(contasFixas));
-  localStorage.setItem(CHAVE_CONFIG_CATEGORIAS, JSON.stringify({ categorias, limites }));
   renderOpcoesCategoria();
   render();
   if (renda > 0 && setup.open) setup.close();
   else if (!(renda > 0) && !setup.open) abrirModalRenda();
 };
-window.owlwiseSyncLocal = () => window.owlwiseCloud?.save(window.owlwiseReadLocal());
+window.addEventListener("storage", (event) => {
+  if (armazenamento.observes(event.key, contaLocal)) window.owlwiseRefreshLocal();
+});
 
 function renderVisaoMes(itens) {
   const extras = itens.filter((t) => t.tipo === "receita").reduce((s, t) => s + Number(t.valor || 0), 0);
@@ -772,10 +782,10 @@ formContaFixa.addEventListener("submit", (e) => {
   const parcelasRaw = campoContaFixaParcelas.value.trim();
   const parcelasTotal = parcelasRaw ? Number(parcelasRaw) : null;
   if (!descricao || !Number.isFinite(valor) || valor <= 0 || !Number.isInteger(dia) || dia < 1 || dia > 31 || (parcelasTotal !== null && (!Number.isInteger(parcelasTotal) || parcelasTotal < 1 || parcelasTotal > 360))) return;
-  const nova = { id: Date.now(), descricao, valor, dia, categoria, ...(parcelasTotal !== null ? { parcelasTotal } : {}) };
-  contasFixas.push(nova);
+  const nova = { id: crypto.randomUUID(), descricao, valor, dia, categoria, ...(parcelasTotal !== null ? { parcelasTotal } : {}) };
+  contasFixas = [...contasFixas, nova];
   try {
-    salvarContasFixas();
+    salvarAlteracao({ profile: { fixedBills: contasFixas } });
     formContaFixa.reset();
     document.getElementById("contaFixaDia").value = "10";
     feedbackContasFixas.hidden = true;
@@ -793,7 +803,7 @@ listaContasFixas.addEventListener("click", (e) => {
   if (excluir) {
     const anterior = contasFixas;
     contasFixas = contasFixas.filter((item) => String(item.id) !== excluir.dataset.excluirConta);
-    try { salvarContasFixas(); renderContasFixas(); }
+    try { salvarAlteracao({ profile: { fixedBills: contasFixas } }); renderContasFixas(); }
     catch { contasFixas = anterior; renderContasFixas(); }
     return;
   }
@@ -803,10 +813,10 @@ listaContasFixas.addEventListener("click", (e) => {
     const [ano, mes] = filtroMes.value.split("-").map(Number);
     const dia = Math.min(conta.dia, new Date(ano, mes, 0).getDate());
     const data = ano + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
-    const nova = { id: Date.now(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value };
-    transacoes.push(nova);
+    const nova = { id: crypto.randomUUID(), descricao: conta.descricao, valor: Number(conta.valor), tipo: "despesa", categoria: conta.categoria, banco: "", data, recorrenciaId: conta.id, recorrenciaMes: filtroMes.value };
+    transacoes = [...transacoes, nova];
     try {
-      salvarTransacoes();
+      salvarAlteracao({ added: [nova] });
       limparErro(appError);
       render();
       mostrarReacao(
@@ -1013,3 +1023,19 @@ function renderCategorias(itens) {
 
 render();
 if (!(renda > 0)) abrirModalRenda();
+
+// The local copy and queue are available even when Firebase cannot load offline.
+const carregarNuvem = () => import("./cloud.js?v=2").catch((error) => {
+  console.error("Falha ao carregar o backup OwlWise", error);
+  document.getElementById("cloudStatus").textContent = "Backup indisponível · dados salvos neste aparelho";
+});
+if (navigator.onLine) carregarNuvem();
+else {
+  const entrar = document.getElementById("googleSignIn");
+  entrar.disabled = true;
+  if (contaLocal) document.getElementById("cloudStatus").textContent = "Sem conexão · alterações salvas neste aparelho";
+  window.addEventListener("online", () => {
+    entrar.disabled = false;
+    carregarNuvem();
+  }, { once: true });
+}
