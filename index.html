@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f32">
+  <meta name="theme-color" content="#111a18">
   <meta name="application-name" content="OwlWise Finanças">
   <meta name="apple-mobile-web-app-title" content="OwlWise">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,341 +13,333 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <a class="brand" href="#" aria-label="OwlWise Finanças — início">
+  <div class="workspace">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio" aria-label="OwlWise Finanças — início">
         <img class="brand-mark" src="icons/icon.svg" alt="" aria-hidden="true">
-        <span>OwlWise<span class="brand-light"> Finanças</span></span>
+        <span>OwlWise<small>Finanças</small></span>
       </a>
-      <div class="header-actions">
-        <span id="cloudStatus" class="header-note" role="status">Dados salvos neste aparelho</span>
-        <button id="googleSignIn" class="install-app" type="button">Entrar com Google</button>
-        <button id="googleSignOut" class="install-app" type="button" hidden>Sair</button>
-        <button id="installApp" class="install-app" type="button" hidden>Instalar app <span aria-hidden="true">↓</span></button>
-        <span class="header-note"><span class="status-dot"></span> Seu espaço financeiro</span>
-        <p id="installHelp" class="install-help" role="status" hidden></p>
-      </div>
-    </header>
+      <nav id="dashboardNavigation" class="dashboard-nav" aria-label="Navegação do painel" hidden>
+        <a href="#inicio"><span aria-hidden="true">⌂</span> Visão geral</a>
+        <a href="#movimentacoes"><span aria-hidden="true">⇄</span> Transações</a>
+        <a href="#contas"><span aria-hidden="true">↻</span> Contas fixas</a>
+        <a href="#orcamento"><span aria-hidden="true">◷</span> Orçamento</a>
+      </nav>
+    </aside>
 
-    <section class="intro">
-      <div>
-        <p class="eyebrow">CONTROLE FINANCEIRO PESSOAL</p>
-        <h1>Mais clareza para<br><span>cuidar do seu dinheiro.</span></h1>
-      </div>
-      <p class="intro-copy">Acompanhe suas escolhas, organize seus gastos e fique mais perto dos seus planos.</p>
-    </section>
+    <main class="app" id="inicio" tabindex="-1">
+      <header class="app-header">
+        <span class="workspace-label">Minhas finanças</span>
+        <div class="header-actions">
+          <span id="cloudStatus" class="header-note" role="status">Dados salvos neste aparelho</span>
+          <button id="googleSignIn" class="install-app" type="button">Entrar com Google</button>
+          <button id="googleSignOut" class="install-app" type="button" hidden>Sair</button>
+          <button id="installApp" class="install-app" type="button" hidden>Instalar app <span aria-hidden="true">↓</span></button>
+          <p id="installHelp" class="install-help" role="status" hidden></p>
+        </div>
+      </header>
 
-    <dialog id="setup" class="income-dialog" aria-labelledby="rendaTitulo" aria-describedby="rendaDescricao">
-      <span class="setup-icon" aria-hidden="true">✳</span>
-      <p class="eyebrow">SEU PLANEJAMENTO</p>
-      <h2 id="rendaTitulo">Qual é a sua renda mensal?</h2>
-      <p id="rendaDescricao" class="dialog-description">Informe quanto você recebe por mês para começar a acompanhar seu saldo.</p>
-      <p id="rendaError" class="form-error" role="alert" hidden></p>
-      <form id="formRenda" class="form-renda">
-        <label for="rendaInput">Renda mensal</label>
-        <div class="income-form-row">
-          <input id="rendaInput" type="number" step="0.01" min="0.01" placeholder="Ex: 3.500,00" required>
-          <button type="submit">Salvar renda</button>
-        </div>
-      </form>
-      <button id="btnManterRenda" class="keep-income" type="button" hidden>Continuar com a renda salva <span aria-hidden="true">→</span></button>
-    </dialog>
-
-    <dialog id="dialogCategorias" class="income-dialog categories-dialog" aria-labelledby="tituloCategorias" aria-describedby="descricaoCategorias">
-      <span class="setup-icon" aria-hidden="true">◌</span>
-      <p class="eyebrow">PLANEJE SEU MÊS</p>
-      <h2 id="tituloCategorias">Categorias e limites</h2>
-      <p id="descricaoCategorias" class="dialog-description">Defina quanto pretende gastar em cada categoria e acompanhe o progresso ao longo do mês.</p>
-      <form id="formCategorias" class="category-settings-form">
-        <div id="listaLimites" class="budget-settings-list"></div>
-        <div class="add-category">
-          <label for="novaCategoria">Adicionar categoria</label>
-          <div class="add-category-row">
-            <input id="novaCategoria" maxlength="30" placeholder="Ex: Educação">
-            <button id="btnAdicionarCategoria" type="button">Adicionar</button>
+      <div class="app-content">
+        <section class="dashboard-title" aria-labelledby="dashboardTitle">
+          <h1 id="dashboardTitle">Visão geral</h1>
+          <div id="monthActions" class="month-actions" hidden>
+            <label class="month-label" for="filtroMes"><span>Mês</span><input id="filtroMes" type="month" aria-label="Selecionar mês"></label>
+            <a class="primary-action" href="#nova-transacao"><span aria-hidden="true">＋</span> Nova transação</a>
           </div>
-        </div>
-        <p id="erroCategorias" class="form-error" role="alert" hidden></p>
-        <div class="category-dialog-actions">
-          <button id="btnCancelarCategorias" class="cancel-button" type="button">Cancelar</button>
-          <button type="submit">Salvar ajustes</button>
-        </div>
-      </form>
-    </dialog>
-
-    <div id="principal" hidden>
-
-      <section class="resumo" aria-label="Resumo financeiro">
-        <div class="card income-card">
-          <div class="card-label"><span class="metric-icon income-icon" aria-hidden="true">↗</span><span>Renda do mês</span></div>
-          <strong id="receitas" class="verde">R$ 0,00</strong>
-          <span class="card-caption">Renda + entradas extras</span>
-        </div>
-        <div class="card expense-card">
-          <div class="card-label"><span class="metric-icon expense-icon" aria-hidden="true">↘</span><span>Despesas</span></div>
-          <strong id="despesas" class="vermelho">R$ 0,00</strong>
-          <span class="card-caption">Total gasto no período</span>
-        </div>
-        <div class="card balance-card">
-          <div class="card-label"><span class="metric-icon balance-icon" aria-hidden="true">◉</span><span>Saldo restante</span></div>
-          <strong id="saldo">R$ 0,00</strong>
-          <span class="card-caption">Disponível para você</span>
-        </div>
-      </section>
-
-      
-      <section class="month-insight-panel" aria-live="polite">
-        <div class="month-insight-heading">
-          <div>
-            <p class="eyebrow">LEITURA RÁPIDA</p>
-            <h2>Pontos de atenção</h2>
-          </div>
-          <span class="insight-spark" aria-hidden="true">✳</span>
-        </div>
-        <div class="month-insight-content">
-          <div class="insight-message">
-            <span class="insight-kicker">RESUMO</span>
-            <p id="insightMessage">Registre suas movimentações para acompanhar seu mês.</p>
-          </div>
-          <div class="insight-side">
-            <div><span>Maior gasto</span><strong id="insightTopCategory">—</strong></div>
-            <div><span>Média por dia</span><strong id="insightDailyAverage">R$ 0,00</strong></div>
-          </div>
-        </div>
-        <p class="insight-disclaimer">Indicadores calculados com base nos lançamentos do mês selecionado.</p>
-      </section>
-
-      <section class="painel spending-panel">
-        <div class="spending-heading">
-          <div>
-            <p class="eyebrow">VISÃO DO MÊS</p>
-            <h2>Seu ritmo de gastos</h2>
-          </div>
-          <div class="spending-actions">
-            <button id="btnExportarPDF" class="pdf-button" type="button"><span class="pdf-button-icon" aria-hidden="true">↓</span><span>Exportar relatório</span><span class="pdf-button-format">PDF</span></button>
-            <button id="btnRenda" class="link" type="button">Ajustar renda <span aria-hidden="true">↗</span></button>
-          </div>
-        </div>
-        <div class="barra-txt">
-          <span id="usoTexto">0% da renda usada</span>
-          <span class="spending-hint">da renda disponível</span>
-        </div>
-        <div class="barra-fundo"><div id="usoBarra" class="barra-fill"></div></div>
-      </section>
-
-
-<section class="painel transaction-panel">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">MANTENHA TUDO EM DIA</p>
-            <h2>Nova transação</h2>
-          </div>
-          <span class="heading-mark" aria-hidden="true">＋</span>
-        </div>
-        <form id="form" class="transaction-form">
-          <div class="field type-field">
-            <span>O que você vai registrar?</span>
-            <div class="type-switch" role="group" aria-label="Tipo de movimentação">
-              <button type="button" class="type-option is-active" data-type="despesa" aria-pressed="true"><span aria-hidden="true">↘</span> Despesa</button>
-              <button type="button" class="type-option" data-type="receita" aria-pressed="false"><span aria-hidden="true">↗</span> Receita extra</button>
-            </div>
-            <select id="tipo" class="sr-only" aria-hidden="true" tabindex="-1">
-              <option value="despesa">Despesa</option><option value="receita">Receita extra</option>
-            </select>
-          </div>
-          <label class="field field-description">
-            <span>Descrição</span>
-            <input id="descricao" placeholder="Ex: Feira da semana, conta de luz..." required maxlength="50" autocomplete="off">
-          </label>
-          <label class="field amount-field">
-            <span id="amountLabel">Quanto foi?</span>
-            <div class="amount-input-wrap"><span>R$</span><input id="valor" type="number" step="0.01" min="0.01" placeholder="0,00" required inputmode="decimal"></div>
-          </label>
-          <label class="field">
-            <span>Categoria</span>
-            <div id="categorySelectWrap" class="category-select-wrap">
-              <span id="categoryPickerMark" class="category-picker-mark" aria-hidden="true" hidden></span>
-              <select id="categoria">
-                <option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option>
-              </select>
-            </div>
-          </label>
-          <div class="field">
-            <span id="bankFieldLabel">Banco / instituição <small class="optional-note">opcional</small></span>
-            <div id="bankSelectWrap" class="bank-select-wrap">
-              <button id="bankSelectTrigger" class="bank-select-trigger" type="button" aria-labelledby="bankFieldLabel bankPickerLabel" aria-haspopup="listbox" aria-expanded="false">
-                <span id="bankPickerMark" class="bank-picker-mark" aria-hidden="true" hidden></span>
-                <span id="bankPickerLabel">Não informar</span><span class="bank-select-chevron" aria-hidden="true">⌄</span>
-              </button>
-              <div id="bankOptionsList" class="bank-options-list" role="listbox" aria-label="Banco ou instituição" hidden>
-                <button class="bank-option" type="button" role="option" data-bank-value="" aria-selected="true"><span class="bank-option-mark"></span><span>Não informar</span></button>
-                <button class="bank-option" type="button" role="option" data-bank-value="iti" aria-selected="false"><span class="bank-option-mark"></span><span>iti</span></button>
-                <button class="bank-option" type="button" role="option" data-bank-value="Magalu" aria-selected="false"><span class="bank-option-mark"></span><span>Magalu</span></button>
-                <button class="bank-option" type="button" role="option" data-bank-value="Itaú" aria-selected="false"><span class="bank-option-mark"></span><span>Itaú</span></button>
-                <button class="bank-option" type="button" role="option" data-bank-value="CEA Pay" aria-selected="false"><span class="bank-option-mark"></span><span>CEA Pay</span></button>
-                <button class="bank-option" type="button" role="option" data-bank-value="Outro" aria-selected="false"><span class="bank-option-mark"></span><span>Outro</span></button>
-              </div>
-              <select id="banco" class="sr-only" aria-hidden="true" tabindex="-1">
-                <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="CEA Pay">CEA Pay</option><option value="Outro">Outro</option>
-              </select>
-            </div>
-          </div>
-          <label class="field" id="campoOutroBanco" hidden>
-            <span>Nome do banco</span><input id="outroBanco" maxlength="35" placeholder="Digite o nome do banco">
-          </label>
-          <div class="field date-field">
-            <span>Quando aconteceu?</span>
-            <div class="date-picker-wrap">
-              <input id="data" class="date-native-input" type="date" required tabindex="-1" aria-hidden="true">
-              <button id="datePickerTrigger" class="date-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3.5v4M16.5 3.5v4M4 9.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 13h2M14 13h2M8 16h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span id="selectedDateLabel">Selecionar data</span><span class="date-trigger-chevron" aria-hidden="true">⌄</span></button>
-              <div id="calendarPopover" class="calendar-popover" hidden>
-                <div class="calendar-topline"><button type="button" class="calendar-nav" data-calendar-shift="-1" aria-label="Mês anterior">‹</button><div><strong id="calendarMonthTitle"></strong><small>Escolha o dia do lançamento</small></div><button type="button" class="calendar-nav" data-calendar-shift="1" aria-label="Próximo mês">›</button></div>
-                <div class="calendar-weekdays" aria-hidden="true"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div>
-                <div id="calendarDays" class="calendar-days" role="group" aria-label="Dias do mês"></div>
-                <div class="calendar-footer"><button type="button" data-calendar-quick="today">Hoje</button><button type="button" data-calendar-quick="yesterday">Ontem</button></div>
-              </div>
-            </div>
-          </div>
-          <label id="installmentField" class="field installment-field">
-            <span>Número de parcelas</span>
-            <input id="numeroParcelas" type="number" min="1" max="360" step="1" placeholder="1 = à vista" inputmode="numeric">
-            <small class="installment-note">O valor total será dividido entre os meses.</small>
-          </label>
-          <button class="transaction-submit" type="submit"><span>Salvar lançamento</span><span aria-hidden="true">↗</span></button>
-        </form>
-        <p id="appError" class="form-error" role="alert" hidden></p>
-      </section>
-
-      
-      
-      
-      
-
-      <div class="detail-grid">
-        <section class="painel list-panel">
-          <div class="topo">
-            <div>
-              <p class="eyebrow">SEU HISTÓRICO</p>
-              <h2>Transações</h2>
-            </div>
-            <label class="sr-only" for="filtroMes">Filtrar transações por mês</label>
-            <input id="filtroMes" type="month" aria-label="Filtrar por mês">
-          </div>
-          <ul id="lista"></ul>
         </section>
 
-        <section class="painel categories-panel">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">PARA ONDE VAI</p>
-              <h2>Despesas por categoria</h2>
-            </div>
-            <button id="btnCategorias" class="heading-mark category-settings-button" type="button" aria-label="Configurar categorias e limites" title="Configurar categorias e limites">⚙</button>
-          </div>
-          <div id="categorias"></div>
+        <section id="incomeStart" class="income-start" aria-labelledby="incomeStartTitle" hidden>
+          <span class="setup-icon" aria-hidden="true">↗</span>
+          <h2 id="incomeStartTitle">Configure sua renda mensal</h2>
+          <p>Informe sua renda para começar a acompanhar o saldo e os gastos do mês.</p>
+          <button id="btnIniciarRenda" class="primary-action" type="button">Configurar renda</button>
         </section>
-      </div>
 
-<details class="panel recurring-panel">
-        <summary class="recurring-summary">
-          <span class="recurring-icon" aria-hidden="true">↻</span>
-          <span><small class="eyebrow">DESPESAS QUE SE REPETEM</small><strong>Contas fixas e recorrentes</strong><em>Cadastre e acompanhe as contas que se repetem todos os meses.</em></span>
-          <span class="recurring-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="recurring-content">
-          <form id="formContaFixa" class="recurring-form">
-            <label class="field"><span>Nome da conta</span><input id="contaFixaNome" maxlength="50" placeholder="Ex: Internet" required></label>
-            <label class="field"><span>Valor (R$)</span><input id="contaFixaValor" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
-            <label class="field"><span>Categoria</span><select id="contaFixaCategoria"></select></label>
-            <label class="field"><span>Vencimento</span><input id="contaFixaDia" type="number" min="1" max="31" value="10" required></label>
-            <label class="field"><span>Total de parcelas <small class="optional-note">opcional</small></span><input id="contaFixaParcelas" type="number" min="1" max="360" step="1" placeholder="Sem limite" inputmode="numeric"></label>
-            <button type="submit" class="recurring-save-button"><span>Salvar conta</span><span class="recurring-save-plus" aria-hidden="true">＋</span></button>
+        <dialog id="setup" class="income-dialog" aria-labelledby="rendaTitulo" aria-describedby="rendaDescricao">
+          <span class="setup-icon" aria-hidden="true">✳</span>
+          <h2 id="rendaTitulo">Qual é a sua renda mensal?</h2>
+          <p id="rendaDescricao" class="dialog-description">Informe quanto você recebe por mês para começar a acompanhar seu saldo.</p>
+          <p id="rendaError" class="form-error" role="alert" hidden></p>
+          <form id="formRenda" class="form-renda">
+            <label for="rendaInput">Renda mensal</label>
+            <div class="income-form-row">
+              <input id="rendaInput" type="number" step="0.01" min="0.01" placeholder="Ex: 3.500,00" required>
+              <button type="submit">Salvar renda</button>
+            </div>
           </form>
-          <p id="contasFixasFeedback" class="recurring-feedback" role="status" hidden></p>
-          <div class="recurring-list-heading"><strong>Suas contas cadastradas</strong><span id="contasFixasCount">0 contas</span></div>
-          <div id="listaContasFixas" class="recurring-list"></div>
-        </div>
-      </details>
+          <button id="btnManterRenda" class="keep-income" type="button" hidden>Continuar com a renda salva <span aria-hidden="true">→</span></button>
+        </dialog>
 
-<details class="painel budget-guide-panel" aria-labelledby="tituloDicas">
-        <summary class="budget-guide-summary">
-          <span class="budget-guide-summary-icon" aria-hidden="true">◎</span>
-          <span class="budget-guide-summary-copy">
-            <span class="eyebrow">GUIA DE ORÇAMENTO</span>
-            <strong id="tituloDicas">Um plano que cabe na vida real</strong>
-            <small>Faixas flexíveis, calculadas com sua renda · toque para consultar</small>
-          </span>
-          <span class="budget-guide-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="budget-guide-content">
-          <p class="budget-guide-intro">Não existe divisão perfeita para todo mundo. Use estas faixas como ponto de partida e ajuste primeiro o que é essencial para sua casa.</p>
-          <div class="budget-reality-grid">
-            <article class="budget-reality-card essentials">
-              <div class="budget-reality-heading"><span aria-hidden="true">🏠</span><span>Essenciais</span></div>
-              <strong>55% a 70%</strong>
-              <p>Moradia, alimentação, contas, transporte e saúde.</p>
-              <small id="budgetEssentials">R$ 0,00 a R$ 0,00</small>
-            </article>
-            <article class="budget-reality-card lifestyle">
-              <div class="budget-reality-heading"><span aria-hidden="true">☕</span><span>Vida pessoal</span></div>
-              <strong>10% a 15%</strong>
-              <p>Lazer, compras, assinaturas e pequenos prazeres.</p>
-              <small id="budgetLifestyle">R$ 0,00 a R$ 0,00</small>
-            </article>
-            <article class="budget-reality-card reserve">
-              <div class="budget-reality-heading"><span aria-hidden="true">🛟</span><span>Reserva</span></div>
-              <strong>5% a 10%</strong>
-              <p>Comece com pouco, de forma constante, se for possível.</p>
-              <small id="budgetReserve">R$ 0,00 a R$ 0,00</small>
-            </article>
-            <article class="budget-reality-card priorities">
-              <div class="budget-reality-heading"><span aria-hidden="true">🎯</span><span>Dívidas e objetivos</span></div>
-              <strong>5% a 15%</strong>
-              <p>Priorize dívidas caras; depois, avance nas suas metas.</p>
-              <small id="budgetPriorities">R$ 0,00 a R$ 0,00</small>
-            </article>
-          </div>
-          <section class="budget-month-check" aria-live="polite">
-            <div class="budget-month-check-icon" aria-hidden="true">↗</div>
-            <div>
-              <span class="budget-month-label">COMO ESTÁ SEU MÊS</span>
-              <strong id="budgetMonthStatus">Registre suas despesas para acompanhar.</strong>
-              <p id="budgetMonthDetail">O diagnóstico considera os lançamentos do mês selecionado, não contas que ainda não foram registradas.</p>
+        <dialog id="dialogCategorias" class="income-dialog categories-dialog" aria-labelledby="tituloCategorias" aria-describedby="descricaoCategorias">
+          <span class="setup-icon" aria-hidden="true">◌</span>
+          <h2 id="tituloCategorias">Categorias e limites</h2>
+          <p id="descricaoCategorias" class="dialog-description">Defina quanto pretende gastar em cada categoria e acompanhe o progresso ao longo do mês.</p>
+          <form id="formCategorias" class="category-settings-form">
+            <div id="listaLimites" class="budget-settings-list"></div>
+            <div class="add-category">
+              <label for="novaCategoria">Adicionar categoria</label>
+              <div class="add-category-row">
+                <input id="novaCategoria" maxlength="30" placeholder="Ex: Educação">
+                <button id="btnAdicionarCategoria" type="button">Adicionar</button>
+              </div>
+            </div>
+            <p id="erroCategorias" class="form-error" role="alert" hidden></p>
+            <div class="category-dialog-actions">
+              <button id="btnCancelarCategorias" class="cancel-button" type="button">Cancelar</button>
+              <button type="submit">Salvar ajustes</button>
+            </div>
+          </form>
+        </dialog>
+
+        <div id="principal" hidden>
+
+          <section class="resumo" aria-label="Resumo financeiro">
+            <div class="card balance-card">
+              <div class="balance-main">
+                <div class="card-label"><span class="metric-icon balance-icon" aria-hidden="true">◉</span><span>Saldo do mês</span></div>
+                <strong id="saldo">R$ 0,00</strong>
+                <span class="card-caption">Receitas menos despesas</span>
+              </div>
+              <div class="balance-chart">
+                <h2>Gastos ao longo do mês</h2>
+                <ol id="expenseTrend" class="expense-trend" aria-label="Despesas agrupadas por dia do mês"></ol>
+              </div>
+            </div>
+            <div class="card income-card">
+              <div class="card-label"><span class="metric-icon income-icon" aria-hidden="true"><span class="arrow-up">→</span></span><span>Renda do mês</span></div>
+              <strong id="receitas" class="verde">R$ 0,00</strong>
+              <span class="card-caption">Renda + entradas extras</span>
+            </div>
+            <div class="card expense-card">
+              <div class="card-label"><span class="metric-icon expense-icon" aria-hidden="true"><span class="arrow-down">→</span></span><span>Despesas</span></div>
+              <strong id="despesas" class="vermelho">R$ 0,00</strong>
+              <span class="card-caption">Total gasto no período</span>
             </div>
           </section>
-          <p class="budget-guide-note">As faixas são referências, não cobranças nem metas que precisam ser atingidas ao mesmo tempo. Se a renda estiver apertada, priorize moradia, alimentação, saúde e contas básicas. Se houver dívidas com juros altos, organize sua quitação antes de aumentar a reserva.</p>
+
+          <div class="overview-grid">
+            <div class="ledger-column">
+              <section class="painel list-panel" id="movimentacoes" tabindex="-1">
+                <h2>Transações do mês</h2>
+                <ul id="lista"></ul>
+              </section>
+              <section class="painel spending-panel">
+                <div class="spending-heading">
+                  <h2>Renda utilizada</h2>
+                  <div class="spending-actions">
+                    <button id="btnExportarPDF" class="pdf-button" type="button"><span class="pdf-button-icon" aria-hidden="true">↓</span><span>Exportar PDF</span></button>
+                    <button id="btnRenda" class="link" type="button">Ajustar renda <span class="arrow-up" aria-hidden="true">→</span></button>
+                  </div>
+                </div>
+                <div class="barra-txt">
+                  <span id="usoTexto">0% da renda usada</span>
+                </div>
+                <div class="barra-fundo"><div id="usoBarra" class="barra-fill"></div></div>
+              </section>
+              <section class="month-insight-panel" aria-live="polite">
+                <div class="month-insight-heading">
+                  <h2>Leitura do mês</h2>
+                  <span class="insight-spark" aria-hidden="true">✳</span>
+                </div>
+                <div class="month-insight-content">
+                  <div class="insight-message">
+                    <p id="insightMessage">Registre suas movimentações para acompanhar seu mês.</p>
+                  </div>
+                  <div class="insight-side">
+                    <div><span>Maior gasto</span><strong id="insightTopCategory">—</strong></div>
+                    <div><span>Média por dia</span><strong id="insightDailyAverage">R$ 0,00</strong></div>
+                  </div>
+                </div>
+                <p class="insight-disclaimer">Indicadores calculados com base nos lançamentos do mês selecionado.</p>
+              </section>
+            </div>
+            <div class="entry-column">
+              <section class="painel transaction-panel" id="nova-transacao" tabindex="-1">
+                <div class="section-heading">
+                  <h2>Nova transação</h2>
+                  <span class="heading-mark" aria-hidden="true">＋</span>
+                </div>
+                <form id="form" class="transaction-form">
+                  <div class="field type-field">
+                    <div class="type-switch" role="group" aria-label="Tipo de movimentação">
+                      <button type="button" class="type-option is-active" data-type="despesa" aria-pressed="true"><span class="arrow-down" aria-hidden="true">→</span> Despesa</button>
+                      <button type="button" class="type-option" data-type="receita" aria-pressed="false"><span class="arrow-up" aria-hidden="true">→</span> Receita extra</button>
+                    </div>
+                    <select id="tipo" class="sr-only" aria-hidden="true" tabindex="-1">
+                      <option value="despesa">Despesa</option><option value="receita">Receita extra</option>
+                    </select>
+                  </div>
+                  <label class="field field-description">
+                    <span>Descrição</span>
+                    <input id="descricao" placeholder="Ex: Mercado, internet…" required maxlength="50" autocomplete="off">
+                  </label>
+                  <label class="field amount-field">
+                    <span id="amountLabel">Valor</span>
+                    <div class="amount-input-wrap"><span>R$</span><input id="valor" type="number" step="0.01" min="0.01" placeholder="0,00" required inputmode="decimal"></div>
+                  </label>
+                  <label class="field">
+                    <span>Categoria</span>
+                    <div id="categorySelectWrap" class="category-select-wrap">
+                      <span id="categoryPickerMark" class="category-picker-mark" aria-hidden="true" hidden></span>
+                      <select id="categoria">
+                        <option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option>
+                      </select>
+                    </div>
+                  </label>
+                  <div class="field">
+                    <span id="bankFieldLabel">Banco / instituição <small class="optional-note">opcional</small></span>
+                    <div id="bankSelectWrap" class="bank-select-wrap">
+                      <button id="bankSelectTrigger" class="bank-select-trigger" type="button" aria-labelledby="bankFieldLabel bankPickerLabel" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="bankPickerMark" class="bank-picker-mark" aria-hidden="true" hidden></span>
+                        <span id="bankPickerLabel">Não informar</span><span class="bank-select-chevron" aria-hidden="true">⌄</span>
+                      </button>
+                      <div id="bankOptionsList" class="bank-options-list" role="listbox" aria-label="Banco ou instituição" hidden>
+                        <button class="bank-option" type="button" role="option" data-bank-value="" aria-selected="true"><span class="bank-option-mark"></span><span>Não informar</span></button>
+                        <button class="bank-option" type="button" role="option" data-bank-value="iti" aria-selected="false"><span class="bank-option-mark"></span><span>iti</span></button>
+                        <button class="bank-option" type="button" role="option" data-bank-value="Magalu" aria-selected="false"><span class="bank-option-mark"></span><span>Magalu</span></button>
+                        <button class="bank-option" type="button" role="option" data-bank-value="Itaú" aria-selected="false"><span class="bank-option-mark"></span><span>Itaú</span></button>
+                        <button class="bank-option" type="button" role="option" data-bank-value="CEA Pay" aria-selected="false"><span class="bank-option-mark"></span><span>CEA Pay</span></button>
+                        <button class="bank-option" type="button" role="option" data-bank-value="Outro" aria-selected="false"><span class="bank-option-mark"></span><span>Outro</span></button>
+                      </div>
+                      <select id="banco" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="">Não informar</option><option value="iti">iti</option><option value="Magalu">Magalu</option><option value="Itaú">Itaú</option><option value="CEA Pay">CEA Pay</option><option value="Outro">Outro</option>
+                      </select>
+                    </div>
+                  </div>
+                  <label class="field" id="campoOutroBanco" hidden>
+                    <span>Nome do banco</span><input id="outroBanco" maxlength="35" placeholder="Digite o nome do banco">
+                  </label>
+                  <div class="field date-field">
+                    <span>Data</span>
+                    <div class="date-picker-wrap">
+                      <input id="data" class="date-native-input" type="date" required tabindex="-1" aria-hidden="true">
+                      <button id="datePickerTrigger" class="date-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3.5v4M16.5 3.5v4M4 9.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 13h2M14 13h2M8 16h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span id="selectedDateLabel">Selecionar data</span><span class="date-trigger-chevron" aria-hidden="true">⌄</span></button>
+                      <div id="calendarPopover" class="calendar-popover" hidden>
+                        <div class="calendar-topline"><button type="button" class="calendar-nav" data-calendar-shift="-1" aria-label="Mês anterior">‹</button><div><strong id="calendarMonthTitle"></strong><small>Escolha o dia do lançamento</small></div><button type="button" class="calendar-nav" data-calendar-shift="1" aria-label="Próximo mês">›</button></div>
+                        <div class="calendar-weekdays" aria-hidden="true"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div>
+                        <div id="calendarDays" class="calendar-days" role="group" aria-label="Dias do mês"></div>
+                        <div class="calendar-footer"><button type="button" data-calendar-quick="today">Hoje</button><button type="button" data-calendar-quick="yesterday">Ontem</button></div>
+                      </div>
+                    </div>
+                  </div>
+                  <label id="installmentField" class="field installment-field">
+                    <span>Número de parcelas</span>
+                    <input id="numeroParcelas" type="number" min="1" max="360" step="1" placeholder="1 = à vista" inputmode="numeric">
+                    <small class="installment-note">O valor total será dividido entre os meses.</small>
+                  </label>
+                  <button class="transaction-submit" type="submit"><span>Salvar lançamento</span><span aria-hidden="true">→</span></button>
+                </form>
+                <p id="appError" class="form-error" role="alert" hidden></p>
+              </section>
+              <section class="painel categories-panel">
+                <div class="section-heading">
+                  <h2>Despesas por categoria</h2>
+                  <button id="btnCategorias" class="heading-mark category-settings-button" type="button" aria-label="Configurar categorias e limites" title="Configurar categorias e limites">Editar</button>
+                </div>
+                <div id="categorias"></div>
+              </section>
+            </div>
+            <div class="planning-column">
+              <details class="panel recurring-panel" id="contas">
+                <summary class="recurring-summary">
+                  <span class="recurring-icon" aria-hidden="true">↻</span>
+                  <span><strong>Contas fixas e recorrentes</strong><em>Cadastre e lance despesas que se repetem.</em></span>
+                  <span class="recurring-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <div class="recurring-content">
+                  <form id="formContaFixa" class="recurring-form">
+                    <label class="field"><span>Nome da conta</span><input id="contaFixaNome" maxlength="50" placeholder="Ex: Internet" required></label>
+                    <label class="field"><span>Valor (R$)</span><input id="contaFixaValor" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
+                    <label class="field"><span>Categoria</span><select id="contaFixaCategoria"></select></label>
+                    <label class="field"><span>Vencimento</span><input id="contaFixaDia" type="number" min="1" max="31" value="10" required></label>
+                    <label class="field"><span>Total de parcelas <small class="optional-note">opcional</small></span><input id="contaFixaParcelas" type="number" min="1" max="360" step="1" placeholder="Sem limite" inputmode="numeric"></label>
+                    <button type="submit" class="recurring-save-button"><span>Salvar conta</span><span class="recurring-save-plus" aria-hidden="true">＋</span></button>
+                  </form>
+                  <p id="contasFixasFeedback" class="recurring-feedback" role="status" hidden></p>
+                  <div class="recurring-list-heading"><strong>Suas contas cadastradas</strong><span id="contasFixasCount">0 contas</span></div>
+                  <div id="listaContasFixas" class="recurring-list"></div>
+                </div>
+              </details>
+              <details class="painel budget-guide-panel" id="orcamento" aria-labelledby="tituloDicas">
+                <summary class="budget-guide-summary">
+                  <span class="budget-guide-summary-icon" aria-hidden="true">◎</span>
+                  <span class="budget-guide-summary-copy">
+                    <strong id="tituloDicas">Guia de orçamento</strong>
+                    <small>Faixas de gastos calculadas com sua renda</small>
+                  </span>
+                  <span class="budget-guide-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <div class="budget-guide-content">
+                  <p class="budget-guide-intro">Não existe divisão perfeita para todo mundo. Use estas faixas como ponto de partida e ajuste primeiro o que é essencial para sua casa.</p>
+                  <div class="budget-reality-grid">
+                    <article class="budget-reality-card essentials">
+                      <div class="budget-reality-heading"><span aria-hidden="true">🏠</span><span>Essenciais</span></div>
+                      <strong>55% a 70%</strong>
+                      <p>Moradia, alimentação, contas, transporte e saúde.</p>
+                      <small id="budgetEssentials">R$ 0,00 a R$ 0,00</small>
+                    </article>
+                    <article class="budget-reality-card lifestyle">
+                      <div class="budget-reality-heading"><span aria-hidden="true">☕</span><span>Vida pessoal</span></div>
+                      <strong>10% a 15%</strong>
+                      <p>Lazer, compras, assinaturas e pequenos prazeres.</p>
+                      <small id="budgetLifestyle">R$ 0,00 a R$ 0,00</small>
+                    </article>
+                    <article class="budget-reality-card reserve">
+                      <div class="budget-reality-heading"><span aria-hidden="true">🛟</span><span>Reserva</span></div>
+                      <strong>5% a 10%</strong>
+                      <p>Comece com pouco, de forma constante, se for possível.</p>
+                      <small id="budgetReserve">R$ 0,00 a R$ 0,00</small>
+                    </article>
+                    <article class="budget-reality-card priorities">
+                      <div class="budget-reality-heading"><span aria-hidden="true">🎯</span><span>Dívidas e objetivos</span></div>
+                      <strong>5% a 15%</strong>
+                      <p>Priorize dívidas caras; depois, avance nas suas metas.</p>
+                      <small id="budgetPriorities">R$ 0,00 a R$ 0,00</small>
+                    </article>
+                  </div>
+                  <section class="budget-month-check" aria-live="polite">
+                    <div class="budget-month-check-icon" aria-hidden="true">↗</div>
+                    <div>
+                      <span class="budget-month-label">COMO ESTÁ SEU MÊS</span>
+                      <strong id="budgetMonthStatus">Registre suas despesas para acompanhar.</strong>
+                      <p id="budgetMonthDetail">O diagnóstico considera os lançamentos do mês selecionado, não contas que ainda não foram registradas.</p>
+                    </div>
+                  </section>
+                  <p class="budget-guide-note">As faixas são referências, não cobranças nem metas que precisam ser atingidas ao mesmo tempo. Se a renda estiver apertada, priorize moradia, alimentação, saúde e contas básicas. Se houver dívidas com juros altos, organize sua quitação antes de aumentar a reserva.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+
         </div>
-      </details>
+        <dialog id="reactionDialog" class="reaction-dialog" aria-labelledby="reactionTitle" aria-describedby="reactionDescription">
+          <button id="closeReaction" class="reaction-close" type="button" aria-label="Fechar">×</button>
+          <h2 id="reactionTitle">Lançamento registrado!</h2>
+          <img id="reactionGif" src="" alt="" referrerpolicy="no-referrer">
+          <p id="reactionDescription" class="dialog-description">Seu lançamento foi salvo com sucesso.</p>
+          <button id="confirmReaction" class="reaction-confirm" type="button">Continuar</button>
+        </dialog>
 
-    </div>
-    <dialog id="reactionDialog" class="reaction-dialog" aria-labelledby="reactionTitle" aria-describedby="reactionDescription">
-      <button id="closeReaction" class="reaction-close" type="button" aria-label="Fechar">×</button>
-      <p class="eyebrow">OWLWISE · REGISTRO</p>
-      <h2 id="reactionTitle">Lançamento registrado!</h2>
-      <img id="reactionGif" src="" alt="" referrerpolicy="no-referrer">
-      <p id="reactionDescription" class="dialog-description">Seu lançamento foi salvo com sucesso.</p>
-      <button id="confirmReaction" class="reaction-confirm" type="button">Continuar</button>
-    </dialog>
+        <div id="feedbackGif" class="gif-feedback" role="status" aria-live="polite" hidden>
+          <button class="gif-feedback-close" type="button" aria-label="Fechar mensagem">×</button>
+          <div class="gif-feedback-card"><img id="feedbackGifImage" alt="" loading="eager"><p id="feedbackGifMessage">Movimentação registrada!</p></div>
+        </div>
 
-    <div id="feedbackGif" class="gif-feedback" role="status" aria-live="polite" hidden>
-      <button class="gif-feedback-close" type="button" aria-label="Fechar mensagem">×</button>
-      <div class="gif-feedback-card"><img id="feedbackGifImage" alt="" loading="eager"><p id="feedbackGifMessage">Movimentação registrada!</p></div>
-    </div>
+        <section id="printReport" class="print-report" aria-label="Relatório financeiro" hidden>
+          <header class="print-report-header"><div><p class="eyebrow">OWLWISE · CONTROLE FINANCEIRO</p><h1>Relatório financeiro</h1><p id="printPeriod"></p></div><span class="print-brand">OwlWise</span></header>
+          <div id="printSummary" class="print-summary"></div>
+          <h2>Despesas por categoria</h2><div id="printCategories"></div>
+          <h2>Movimentações do período</h2>
+          <table class="print-table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Tipo</th><th>Valor</th></tr></thead><tbody id="printTransactions"></tbody></table>
+          <p class="print-note">Relatório gerado pelo OwlWise Finanças. Os dados são armazenados localmente neste dispositivo. Confira os lançamentos antes de tomar decisões financeiras.</p>
+        </section>
 
-    <footer class="app-footer"><span>Feito para cuidar melhor do que importa.</span><span>OwlWise Finanças</span></footer>
-    <section id="printReport" class="print-report" aria-label="Relatório financeiro" hidden>
-      <header class="print-report-header"><div><p class="eyebrow">OWLWISE · CONTROLE FINANCEIRO</p><h1>Relatório financeiro</h1><p id="printPeriod"></p></div><span class="print-brand">OwlWise</span></header>
-      <div id="printSummary" class="print-summary"></div>
-      <h2>Despesas por categoria</h2><div id="printCategories"></div>
-      <h2>Movimentações do período</h2>
-      <table class="print-table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Tipo</th><th>Valor</th></tr></thead><tbody id="printTransactions"></tbody></table>
-      <p class="print-note">Relatório gerado pelo OwlWise Finanças. Os dados são armazenados localmente neste dispositivo. Confira os lançamentos antes de tomar decisões financeiras.</p>
-    </section>
-
-  </main>
+      </div>
+    </main>
+  </div>
   <aside class="owlwise-coach" aria-label="Assistente de dicas financeiras">
     <section id="coachPanel" class="coach-panel" role="dialog" aria-modal="false" aria-label="Conversa com o assistente" hidden>
       <header class="coach-header">
@@ -369,11 +361,11 @@
       <p class="coach-privacy">As respostas usam os dados salvos neste app.</p>
     </section>
     <button id="coachLauncher" class="coach-launcher" type="button" aria-expanded="false" aria-controls="coachPanel" aria-label="Abrir dicas financeiras" title="Converse com o assistente">
-      <img src="icons/terry-chat-avatar.webp" alt="" aria-hidden="true">
+      <span aria-hidden="true">✦</span> Dicas
     </button>
   </aside>
   <script src="sync-storage.js"></script>
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=6"></script>
   <script src="pwa.js"></script>
   <script src="extras.js?v=2"></script>
   <script src="chatbot.js?v=2"></script>
