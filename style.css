@@ -1702,24 +1702,37 @@ body { background:#f6f7f6; }
 @media screen and (max-width: 940px) {
   .workspace { display: block; }
   .sidebar {
-    position: static;
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 60;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     height: auto;
     padding: 11px 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
   }
   .sidebar .brand { margin-left: 0; }
   .dashboard-nav { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
   .dashboard-nav a { min-height: 40px; padding: 0 8px; font-size: .76rem; gap: 4px; }
   .dashboard-nav a span { width: 17px; }
   .app-header { min-height: 57px; }
+  #nova-transacao, #movimentacoes, #contas, #orcamento {
+    scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px));
+  }
 }
 
 @media screen and (max-width: 720px) {
-  .sidebar { display: block; padding-inline: 14px; }
-  .sidebar .brand { margin-bottom: 9px; }
+  .sidebar {
+    /* Let the brand scroll away while the four tabs stay visible. */
+    --mobile-brand-band: 56px;
+    top: calc(env(safe-area-inset-top, 0px) - var(--mobile-brand-band));
+    display: block;
+    padding: 11px 14px 8px;
+  }
+  .sidebar .brand { height: 37px; margin-bottom: 8px; }
   .sidebar .brand-mark { width: 37px; height: 37px; }
   .dashboard-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dashboard-nav a {
