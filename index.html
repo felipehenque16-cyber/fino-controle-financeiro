@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1d1935">
+  <meta name="theme-color" content="#111a18">
   <meta name="application-name" content="OwlWise Finanças">
   <meta name="apple-mobile-web-app-title" content="OwlWise">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="workspace">
@@ -98,9 +98,15 @@
 
           <section class="resumo" aria-label="Resumo financeiro">
             <div class="card balance-card">
-              <div class="card-label"><span class="metric-icon balance-icon" aria-hidden="true">◉</span><span>Saldo do mês</span></div>
-              <strong id="saldo">R$ 0,00</strong>
-              <span class="card-caption">Receitas menos despesas</span>
+              <div class="balance-main">
+                <div class="card-label"><span class="metric-icon balance-icon" aria-hidden="true">◉</span><span>Saldo do mês</span></div>
+                <strong id="saldo">R$ 0,00</strong>
+                <span class="card-caption">Receitas menos despesas</span>
+              </div>
+              <div class="balance-chart">
+                <h2>Gastos ao longo do mês</h2>
+                <ol id="expenseTrend" class="expense-trend" aria-label="Despesas agrupadas por dia do mês"></ol>
+              </div>
             </div>
             <div class="card income-card">
               <div class="card-label"><span class="metric-icon income-icon" aria-hidden="true"><span class="arrow-up">→</span></span><span>Renda do mês</span></div>
@@ -116,6 +122,10 @@
 
           <div class="overview-grid">
             <div class="ledger-column">
+              <section class="painel list-panel" id="movimentacoes" tabindex="-1">
+                <h2>Transações do mês</h2>
+                <ul id="lista"></ul>
+              </section>
               <section class="painel spending-panel">
                 <div class="spending-heading">
                   <h2>Renda utilizada</h2>
@@ -128,10 +138,6 @@
                   <span id="usoTexto">0% da renda usada</span>
                 </div>
                 <div class="barra-fundo"><div id="usoBarra" class="barra-fill"></div></div>
-              </section>
-              <section class="painel list-panel" id="movimentacoes" tabindex="-1">
-                <h2>Transações</h2>
-                <ul id="lista"></ul>
               </section>
               <section class="month-insight-panel" aria-live="polite">
                 <div class="month-insight-heading">
@@ -359,7 +365,7 @@
     </button>
   </aside>
   <script src="sync-storage.js"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
   <script src="pwa.js"></script>
   <script src="extras.js?v=2"></script>
   <script src="chatbot.js?v=2"></script>

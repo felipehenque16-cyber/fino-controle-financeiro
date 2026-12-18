@@ -670,6 +670,7 @@ function render() {
     .sort((a, b) => b.data.localeCompare(a.data));
 
   renderTotais(visiveis);
+  renderGastosPorSemana(visiveis, mes);
   renderVisaoMes(visiveis);
   renderGuiaOrcamento(visiveis);
   renderContasFixas();
@@ -701,6 +702,43 @@ window.owlwiseRefreshLocal = () => {
 window.addEventListener("storage", (event) => {
   if (armazenamento.observes(event.key, contaLocal)) window.owlwiseRefreshLocal();
 });
+
+function renderGastosPorSemana(itens, mes) {
+  const [ano, numeroMes] = mes.split("-").map(Number);
+  const ultimoDia = new Date(ano, numeroMes, 0).getDate();
+  const totais = Array.from({ length: Math.ceil(ultimoDia / 7) }, () => 0);
+
+  for (const item of itens) {
+    if (item.tipo !== "despesa") continue;
+    const dia = Number(item.data.slice(8));
+    if (dia >= 1 && dia <= ultimoDia) totais[Math.floor((dia - 1) / 7)] += Number(item.valor) || 0;
+  }
+
+  const maiorGasto = Math.max(1, ...totais);
+  const semanas = totais.map((total, indice) => {
+    const inicio = indice * 7 + 1;
+    const fim = Math.min(inicio + 6, ultimoDia);
+    const periodo = inicio === fim ? String(inicio) : `${inicio}–${fim}`;
+    const coluna = document.createElement("li");
+    coluna.title = `Dias ${periodo} · ${moeda(total)}`;
+
+    const trilho = document.createElement("span");
+    trilho.className = "expense-trend-track";
+    trilho.setAttribute("aria-hidden", "true");
+    const barra = document.createElement("span");
+    barra.style.setProperty("--expense-level", String(total / maiorGasto));
+    trilho.append(barra);
+
+    const rotulo = document.createElement("span");
+    rotulo.textContent = periodo;
+    const valor = document.createElement("span");
+    valor.className = "sr-only";
+    valor.textContent = moeda(total);
+    coluna.append(trilho, rotulo, valor);
+    return coluna;
+  });
+  document.getElementById("expenseTrend").replaceChildren(...semanas);
+}
 
 function renderVisaoMes(itens) {
   const extras = itens.filter((t) => t.tipo === "receita").reduce((s, t) => s + Number(t.valor || 0), 0);
