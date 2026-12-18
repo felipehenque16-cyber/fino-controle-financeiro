@@ -21,6 +21,9 @@ const campoParcelamento = document.getElementById("installmentField");
 const rotuloValor = document.getElementById("amountLabel");
 const setup = document.getElementById("setup");
 const principal = document.getElementById("principal");
+const incomeStart = document.getElementById("incomeStart");
+const monthActions = document.getElementById("monthActions");
+const dashboardNavigation = document.getElementById("dashboardNavigation");
 const rendaInput = document.getElementById("rendaInput");
 const btnManterRenda = document.getElementById("btnManterRenda");
 const rendaError = document.getElementById("rendaError");
@@ -137,7 +140,7 @@ function atualizarParcelamento() {
   campoNumeroParcelas.disabled = receita;
   if (receita) campoNumeroParcelas.value = "";
   const quantidade = Number(campoNumeroParcelas.value || 1);
-  rotuloValor.textContent = receita ? "Valor da receita" : quantidade > 1 ? "Valor total da compra" : "Quanto foi?";
+  rotuloValor.textContent = receita ? "Valor da receita" : quantidade > 1 ? "Valor total da compra" : "Valor";
 }
 campoNumeroParcelas.addEventListener("input", atualizarParcelamento);
 atualizarParcelamento();
@@ -524,10 +527,8 @@ document.getElementById("formRenda").addEventListener("submit", (e) => {
 });
 
 document.getElementById("btnRenda").addEventListener("click", abrirModalRenda);
+document.getElementById("btnIniciarRenda").addEventListener("click", abrirModalRenda);
 btnManterRenda.addEventListener("click", () => setup.close());
-setup.addEventListener("cancel", (e) => {
-  if (!(renda > 0)) e.preventDefault();
-});
 
 document.getElementById("feedbackGif")?.querySelector(".gif-feedback-close")?.addEventListener("click", fecharFeedbackGif);
 document.getElementById("feedbackGif")?.addEventListener("click", (event) => {
@@ -644,10 +645,22 @@ lista.addEventListener("click", (e) => {
 
 filtroMes.addEventListener("change", render);
 
+function atualizarNavegacao() {
+  const links = [...dashboardNavigation.querySelectorAll("a")];
+  const atual = links.find((link) => link.hash === window.location.hash) || links[0];
+  links.forEach((link) => link.removeAttribute("aria-current"));
+  atual.setAttribute("aria-current", "location");
+}
+window.addEventListener("hashchange", atualizarNavegacao);
+atualizarNavegacao();
+
 // ---------- Renderização ----------
 function render() {
   const configurado = renda > 0;
   principal.hidden = !configurado;
+  incomeStart.hidden = configurado;
+  monthActions.hidden = !configurado;
+  dashboardNavigation.hidden = !configurado;
   if (!configurado) return;
 
   if (!filtroMes.value) filtroMes.value = hoje.slice(0, 7);
@@ -674,6 +687,7 @@ window.owlwiseSelectAccount = (uid) => {
   window.owlwiseRefreshLocal();
 };
 window.owlwiseRefreshLocal = () => {
+  const configurado = renda > 0;
   const { transactions, profile } = armazenamento.read(contaLocal);
   transacoes = transactions;
   renda = Number(profile.income) || 0;
@@ -682,8 +696,7 @@ window.owlwiseRefreshLocal = () => {
   contasFixas = Array.isArray(profile.fixedBills) ? profile.fixedBills : [];
   renderOpcoesCategoria();
   render();
-  if (renda > 0 && setup.open) setup.close();
-  else if (!(renda > 0) && !setup.open) abrirModalRenda();
+  if (!configurado && renda > 0 && setup.open) setup.close();
 };
 window.addEventListener("storage", (event) => {
   if (armazenamento.observes(event.key, contaLocal)) window.owlwiseRefreshLocal();
@@ -1022,7 +1035,6 @@ function renderCategorias(itens) {
 }
 
 render();
-if (!(renda > 0)) abrirModalRenda();
 
 // The local copy and queue are available even when Firebase cannot load offline.
 const carregarNuvem = () => import("./cloud.js?v=2").catch((error) => {
