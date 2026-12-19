@@ -6,7 +6,7 @@
   function applyTheme(value) {
     const theme = value === "light" ? "light" : "dark";
     root.dataset.theme = theme;
-    themeColor.content = theme === "light" ? "#f3f7f5" : "#111a18";
+    themeColor.content = theme === "light" ? "#eef2f8" : "#111d2f";
     for (const input of document.querySelectorAll('.theme-switch input')) {
       input.checked = input.value === theme;
     }

@@ -1788,3 +1788,164 @@ body { background:#f6f7f6; }
   .month-actions .primary-action { padding-inline: 9px; }
   #form.transaction-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* OwlWise — identidade azul-noite e cobre. Estas cores não alteram os sinais de receita/despesa. */
+@media screen {
+  :root {
+    --bg: #111827;
+    --surface: #192438;
+    --surface-tint: #263752;
+    --text: #f4f5fa;
+    --muted: #b3bfd1;
+    --border: #33435d;
+    --accent: #f2b98b;
+    --accent-dark: #edb188;
+    --accent-hover: #ffcca2;
+    --on-accent: #221a1c;
+    --sidebar: #111d2f;
+    --header: #111827;
+    --control: #1e2c43;
+    --field: #141f32;
+    --control-border: #455875;
+    --selected: #314566;
+    --green: #a5e5bf;
+    --red: #ffadb9;
+    --expense-bg: #472e40;
+    --progress: #e4ae82;
+    --shadow: 0 8px 20px rgb(6 11 24 / 16%);
+    --night-border: #30435e;
+    --night-text: #eff4ff;
+    --night-muted: #b6c7e0;
+    --night-active: #243954;
+    --night-copper: #f2b98b;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef2f8;
+    --surface: #fff;
+    --surface-tint: #e9eff8;
+    --text: #182940;
+    --muted: #536882;
+    --border: #d5deeb;
+    --accent: #8e4925;
+    --accent-dark: #224570;
+    --accent-hover: #17385f;
+    --on-accent: #fff;
+    --sidebar: #111d2f;
+    --header: #f9fbfe;
+    --control: #fff;
+    --field: #f5f8fc;
+    --control-border: #bdcbe0;
+    --selected: #dce8fa;
+    --green: #176547;
+    --red: #a13250;
+    --expense-bg: #fff0f3;
+    --progress: #a65930;
+    --shadow: 0 7px 21px rgb(32 60 100 / 6%);
+  }
+
+  .sidebar { border-color: var(--night-border); }
+  .sidebar .brand { color: var(--night-text); }
+  .sidebar .brand small { color: var(--night-muted); }
+  .sidebar .brand-mark { outline: 1px solid var(--night-border); outline-offset: 1px; }
+  .dashboard-nav a { color: var(--night-muted); }
+  .dashboard-nav a span { color: var(--night-copper); display: grid; place-items: center; }
+  .dashboard-nav a:is(:hover,[aria-current="location"]) {
+    border-color: var(--night-border);
+    background: var(--night-active);
+    color: var(--night-text);
+  }
+  .dashboard-nav a[aria-current="location"] { box-shadow: inset 3px 0 var(--night-copper); }
+  .sidebar a:focus-visible { outline-color: var(--night-copper); }
+
+  .app-header { background: var(--header); }
+  .app-header .header-note { background: transparent; }
+  .app-header .header-note::before { background: var(--green); }
+  :root[data-theme="light"] .theme-switch input:checked + span { background: var(--accent-dark); }
+  .dashboard-title { align-items: flex-end; }
+  .dashboard-kicker {
+    margin: 0 0 5px;
+    font-size: .74rem;
+    font-weight: 750;
+    line-height: 1.4;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .dashboard-title h1 { font-size: clamp(2rem, 3.9vw, 3.4rem); letter-spacing: -.065em; }
+  .month-label, .primary-action { min-height: 44px; }
+  .app-content { width: min(100%, 1530px); }
+
+  .resumo { grid-template-columns: minmax(0, 2.65fr) repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .card, .painel, .month-insight-panel, .recurring-panel { border-radius: 13px; }
+  .card { padding: clamp(14px, 1.6vw, 22px); }
+  .resumo .card:not(.balance-card) { justify-content: flex-start; }
+  .resumo .card:not(.balance-card) strong { margin-top: 6px; }
+  .resumo .card.income-card strong { color: var(--green); }
+  .resumo .card.expense-card strong { color: var(--red); }
+  .income-icon, .expense-icon { width: 29px; height: 29px; border-radius: 7px; }
+
+  :root .balance-card, :root[data-theme="light"] .balance-card {
+    grid-row: auto;
+    min-height: 207px;
+    border-color: #385174;
+    background:
+      radial-gradient(ellipse at 97% 0%, rgb(77 113 166 / 40%), transparent 67%),
+      linear-gradient(120deg, #172943, #192e4c);
+    color: #fff2e6;
+  }
+  .balance-card::after {
+    background: repeating-linear-gradient(90deg, transparent 0 40px, rgb(194 214 244 / 5%) 40px 41px);
+  }
+  .balance-card .balance-icon { background: #354966; color: var(--night-copper); }
+  :root .balance-card :is(.card-label,.card-caption,h2,li),
+  :root[data-theme="light"] .balance-card :is(.card-label,.card-caption,h2,li) { color: #d3def1; }
+  :root .balance-card #saldo, :root[data-theme="light"] .balance-card #saldo { color: #fff3e8; }
+  :root .balance-card #saldo.vermelho, :root[data-theme="light"] .balance-card #saldo.vermelho { color: #ffb6c8; }
+  :root .balance-chart, :root[data-theme="light"] .balance-chart { border-color: #4b6281; }
+  :root .expense-trend-track, :root[data-theme="light"] .expense-trend-track { background: #344c6f; }
+  :root .expense-trend-track > span, :root[data-theme="light"] .expense-trend-track > span {
+    background: linear-gradient(0deg, #c58355, #ffd5b2);
+  }
+  .balance-chart h2 { font-size: .83rem; }
+  .expense-trend { height: 88px; }
+
+  .list-panel { border-top-color: var(--control-border); }
+  .transaction-panel { border-top: 2px solid var(--progress); }
+  .income-start { background: linear-gradient(120deg, var(--surface-tint), var(--surface)); }
+  .overview-grid :is(.month-insight-panel, .recurring-panel, .budget-guide-panel) { border-color: var(--border); }
+  .budget-reality-card :is(em,small), .insight-side strong { color: var(--text); }
+  .income-dialog::backdrop { background: rgb(10 19 35 / 63%); }
+  :is(#nova-transacao, #movimentacoes, #contas, #orcamento):target { border-color: var(--accent); }
+}
+
+@media screen and (min-width: 941px) {
+  .dashboard-nav::before {
+    content: "NAVEGAÇÃO";
+    margin: 0 0 7px 12px;
+    color: var(--night-muted);
+    font-size: .67rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+  }
+}
+@media screen and (max-width: 1140px) {
+  .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resumo .balance-card { grid-column: 1 / -1; }
+}
+@media screen and (max-width: 940px) {
+  .dashboard-nav { border-color: var(--night-border); }
+  .dashboard-nav a[aria-current="location"] { box-shadow: inset 0 2px var(--night-copper); }
+}
+@media screen and (max-width: 720px) {
+  .app-header .install-app, .theme-switch label > span { min-height: 38px; }
+  .dashboard-title { align-items: flex-start; }
+  .dashboard-kicker { font-size: .69rem; }
+  .resumo .card:not(.balance-card) strong { margin-top: 1px; }
+  .resumo .card-caption { font-size: .73rem; line-height: 1.33; }
+  .resumo .balance-card { padding: 17px; }
+  .expense-trend { height: 65px; }
+}
+@media screen and (max-width: 520px) {
+  .balance-chart { border-top-width: 1px; border-top-style: solid; }
+  .resumo .balance-card { min-height: 0; }
+}

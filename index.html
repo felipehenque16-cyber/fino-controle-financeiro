@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111a18">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111d2f">
   <meta name="application-name" content="OwlWise Finanças">
   <meta name="apple-mobile-web-app-title" content="OwlWise">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,8 +13,8 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=8">
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div class="workspace" id="inicio" tabindex="-1">
@@ -24,10 +24,10 @@
         <span>OwlWise<small>Finanças</small></span>
       </a>
       <nav id="dashboardNavigation" class="dashboard-nav" aria-label="Navegação do painel" hidden>
-        <a href="#inicio"><span aria-hidden="true">⌂</span> Visão geral</a>
-        <a href="#movimentacoes"><span aria-hidden="true">⇄</span> Transações</a>
-        <a href="#contas"><span aria-hidden="true">↻</span> Contas fixas</a>
-        <a href="#orcamento"><span aria-hidden="true">◷</span> Orçamento</a>
+        <a href="#inicio"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8H4zm6 8v-5h4v5"/></svg></span> Visão geral</a>
+        <a href="#movimentacoes"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m0 0-3-3m3 3-3 3M20 16H5m0 0 3-3m-3 3 3 3"/></svg></span> Transações</a>
+        <a href="#contas"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h6"/></svg></span> Contas fixas</a>
+        <a href="#orcamento"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6m4 6V6"/></svg></span> Orçamento</a>
       </nav>
     </aside>
 
@@ -54,7 +54,10 @@
 
       <div class="app-content">
         <section class="dashboard-title" aria-labelledby="dashboardTitle">
-          <h1 id="dashboardTitle">Visão geral</h1>
+          <div class="dashboard-heading">
+            <p class="dashboard-kicker">Painel financeiro</p>
+            <h1 id="dashboardTitle">Visão geral</h1>
+          </div>
           <div id="monthActions" class="month-actions" hidden>
             <label class="month-label" for="filtroMes"><span>Mês</span><input id="filtroMes" type="month" aria-label="Selecionar mês"></label>
             <a class="primary-action" href="#nova-transacao"><span aria-hidden="true">＋</span> Nova transação</a>
@@ -114,8 +117,8 @@
                 <span class="card-caption">Receitas menos despesas</span>
               </div>
               <div class="balance-chart">
-                <h2>Gastos ao longo do mês</h2>
-                <ol id="expenseTrend" class="expense-trend" aria-label="Despesas agrupadas por dia do mês"></ol>
+                <h2>Despesas por semana</h2>
+                <ol id="expenseTrend" class="expense-trend" aria-label="Despesas agrupadas por semana do mês"></ol>
               </div>
             </div>
             <div class="card income-card">
