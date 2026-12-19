@@ -1949,3 +1949,49 @@ body { background:#f6f7f6; }
   .balance-chart { border-top-width: 1px; border-top-style: solid; }
   .resumo .balance-card { min-height: 0; }
 }
+
+/* Fundo ambiente: a textura termina antes da área de leitura dos lançamentos. */
+@media screen {
+  :root {
+    --ambient-blue: rgb(59 98 158 / 33%);
+    --ambient-warm: rgb(199 126 81 / 19%);
+    --ambient-line: rgb(171 196 235 / 13%);
+    --ambient-end: #111827;
+    --ambient-header: rgb(17 24 39 / 62%);
+  }
+  :root[data-theme="light"] {
+    --ambient-blue: rgb(113 155 220 / 30%);
+    --ambient-warm: rgb(220 156 113 / 25%);
+    --ambient-line: rgb(78 114 166 / 14%);
+    --ambient-end: #eef2f8;
+    --ambient-header: rgb(249 251 254 / 70%);
+  }
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 38rem 21rem at 96% 0%, var(--ambient-warm), transparent 78%),
+      radial-gradient(ellipse 55rem 38rem at 38% -5%, var(--ambient-blue), transparent 80%),
+      linear-gradient(180deg, transparent 8%, var(--ambient-end) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 760px;
+  }
+  .app-header { background: var(--ambient-header); }
+  .app-content { position: relative; isolation: isolate; }
+  .app-content::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: min(420px, 55vh);
+    pointer-events: none;
+    content: "";
+    background: repeating-radial-gradient(ellipse 140% 210% at 104% -24%, transparent 0 23px, var(--ambient-line) 24px 25px, transparent 26px 40px);
+    -webkit-mask-image: radial-gradient(ellipse at 97% 0%, #000 0%, transparent 67%);
+    mask-image: radial-gradient(ellipse at 97% 0%, #000 0%, transparent 67%);
+  }
+  .sidebar .brand-mark { outline: 0; border-radius: 10px; box-shadow: 0 2px 8px rgb(4 12 24 / 32%); }
+}
+@media screen and (max-width: 720px) {
+  body { background-size: 100% 620px; }
+  .app-content::before { height: 245px; }
+}

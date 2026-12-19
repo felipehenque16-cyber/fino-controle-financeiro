@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#182b48"/>
-  <path d="M104 190 88 98l112 59c18-8 37-12 56-12s38 4 56 12l112-59-16 92c14 23 22 50 22 79 0 91-78 165-174 165s-174-74-174-165c0-29 8-56 22-79Z" fill="#fff1e2"/>
-  <path d="M256 145v289c96 0 174-74 174-165 0-29-8-56-22-79l16-92-112 59c-18-8-37-12-56-12Z" fill="#e9cfb4"/>
-  <circle cx="190" cy="259" r="48" fill="#182b48"/><circle cx="322" cy="259" r="48" fill="#182b48"/>
-  <circle cx="190" cy="259" r="24" fill="#fffbf5"/><circle cx="322" cy="259" r="24" fill="#fffbf5"/>
-  <circle cx="190" cy="259" r="11" fill="#182b48"/><circle cx="322" cy="259" r="11" fill="#182b48"/>
-  <path d="m233 319 23 28 23-28-23-17z" fill="#c6794c"/>
+  <defs>
+    <linearGradient id="night" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#294469"/>
+      <stop offset="1" stop-color="#101c30"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffe1c1"/>
+      <stop offset=".56" stop-color="#e9a677"/>
+      <stop offset="1" stop-color="#ba6d43"/>
+    </linearGradient>
+  </defs>
+  <rect id="tile" width="512" height="512" rx="112" fill="url(#night)"/>
+  <path fill="url(#copper)" d="M111 127q0-13 12-7l75 45a162 162 0 0 1 116 0l75-45q12-6 12 7l-10 89c12 21 18 46 18 73 0 64-62 116-153 116S103 353 103 289c0-27 6-52 18-73z"/>
+  <path fill="#172943" d="M144 234q42-30 86 4a48 48 0 0 1-46 54c-25 0-43-23-40-58Zm224 0q-42-30-86 4a48 48 0 0 0 46 54c25 0 43-23 40-58Z"/>
+  <circle cx="187" cy="252" r="16" fill="#fff0df"/><circle cx="325" cy="252" r="16" fill="#fff0df"/>
+  <circle cx="192" cy="250" r="7" fill="#172943"/><circle cx="320" cy="250" r="7" fill="#172943"/>
+  <path fill="#172943" d="m256 280 20 18-20 26-20-26z"/>
+  <path d="M206 344q19 10 33 11m34 0q14-1 33-11" fill="none" stroke="#a95836" stroke-width="8" stroke-linecap="round" opacity=".8"/>
 </svg>
