@@ -1,9 +1,9 @@
-const CACHE_NAME = "owlwise-app-v32";
+const CACHE_NAME = "owlwise-app-v33";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./theme.js",
-  "./style.css?v=8",
+  "./theme.js?v=2",
+  "./style.css?v=9",
   "./script.js?v=6",
   "./sync-storage.js",
   "./chatbot.js?v=2",
