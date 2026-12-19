@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=3">
   <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <div class="workspace" id="inicio" tabindex="-1">
@@ -24,9 +24,9 @@
         <span>OwlWise<small>Finanças</small></span>
       </a>
       <nav id="dashboardNavigation" class="dashboard-nav" aria-label="Navegação do painel" hidden>
-        <a href="#inicio"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8H4zm6 8v-5h4v5"/></svg></span> Visão geral</a>
-        <a href="#movimentacoes"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m0 0-3-3m3 3-3 3M20 16H5m0 0 3-3m-3 3 3 3"/></svg></span> Transações</a>
-        <a href="#contas"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h6"/></svg></span> Contas fixas</a>
+        <a href="#inicio"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8H4zm6 8v-5h4v5"/></svg></span> Início</a>
+        <a href="#movimentacoes"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m0 0-3-3m3 3-3 3M20 16H5m0 0 3-3m-3 3 3 3"/></svg></span> Extrato</a>
+        <a href="#contas"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h6"/></svg></span> Contas</a>
         <a href="#orcamento"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6m4 6V6"/></svg></span> Orçamento</a>
       </nav>
     </aside>
@@ -36,11 +36,11 @@
         <div class="theme-switch" role="radiogroup" aria-label="Tema">
           <label>
             <input type="radio" name="theme" value="light">
-            <span><span class="sun" aria-hidden="true"></span>Claro</span>
+            <span><span class="sun" aria-hidden="true"></span><span class="theme-name">Claro</span></span>
           </label>
           <label>
             <input type="radio" name="theme" value="dark" checked>
-            <span><span class="moon" aria-hidden="true"></span>Escuro</span>
+            <span><span class="moon" aria-hidden="true"></span><span class="theme-name">Escuro</span></span>
           </label>
         </div>
         <div class="header-actions">
@@ -56,11 +56,11 @@
         <section class="dashboard-title" aria-labelledby="dashboardTitle">
           <div class="dashboard-heading">
             <p class="dashboard-kicker">Painel financeiro</p>
-            <h1 id="dashboardTitle">Visão geral</h1>
+            <h1 id="dashboardTitle" tabindex="-1">Seu mês</h1>
           </div>
           <div id="monthActions" class="month-actions" hidden>
             <label class="month-label" for="filtroMes"><span>Mês</span><input id="filtroMes" type="month" aria-label="Selecionar mês"></label>
-            <a class="primary-action" href="#nova-transacao"><span aria-hidden="true">＋</span> Nova transação</a>
+            <a class="primary-action" href="#nova-transacao"><span aria-hidden="true">＋</span> Lançar</a>
           </div>
         </section>
 
@@ -109,41 +109,40 @@
 
         <div id="principal" hidden>
 
-          <section class="resumo" aria-label="Resumo financeiro">
+          <section class="resumo summary-hero" data-screens="inicio" aria-label="Resumo financeiro">
             <div class="card balance-card">
               <div class="balance-main">
-                <div class="card-label"><span class="metric-icon balance-icon" aria-hidden="true">◉</span><span>Saldo do mês</span></div>
+                <div class="card-label"><span>Saldo do mês</span></div>
                 <strong id="saldo">R$ 0,00</strong>
                 <span class="card-caption">Receitas menos despesas</span>
               </div>
-              <div class="balance-chart">
-                <h2>Despesas por semana</h2>
-                <ol id="expenseTrend" class="expense-trend" aria-label="Despesas agrupadas por semana do mês"></ol>
+              <div class="summary-flow">
+                <div class="flow-stat">
+                  <span class="flow-icon flow-in" aria-hidden="true">↗</span>
+                  <div><span class="flow-label">Renda do mês</span><strong id="receitas" class="verde">R$ 0,00</strong></div>
+                </div>
+                <div class="flow-stat">
+                  <span class="flow-icon flow-out" aria-hidden="true">↘</span>
+                  <div><span class="flow-label">Despesas</span><strong id="despesas" class="vermelho">R$ 0,00</strong></div>
+                </div>
               </div>
-            </div>
-            <div class="card income-card">
-              <div class="card-label"><span class="metric-icon income-icon" aria-hidden="true"><span class="arrow-up">→</span></span><span>Renda do mês</span></div>
-              <strong id="receitas" class="verde">R$ 0,00</strong>
-              <span class="card-caption">Renda + entradas extras</span>
-            </div>
-            <div class="card expense-card">
-              <div class="card-label"><span class="metric-icon expense-icon" aria-hidden="true"><span class="arrow-down">→</span></span><span>Despesas</span></div>
-              <strong id="despesas" class="vermelho">R$ 0,00</strong>
-              <span class="card-caption">Total gasto no período</span>
             </div>
           </section>
 
           <div class="overview-grid">
             <div class="ledger-column">
-              <section class="painel list-panel" id="movimentacoes" tabindex="-1">
-                <h2>Transações do mês</h2>
+              <section class="painel list-panel" id="movimentacoes" tabindex="-1" data-screens="inicio movimentacoes">
+                <div class="ledger-head">
+                  <h2><span class="label-home">Movimentações recentes</span><span class="label-extrato">Transações do mês</span></h2>
+                  <a class="mini-link show-home" href="#movimentacoes">Ver extrato</a>
+                  <button id="btnExportarPDF" class="pdf-button label-extrato" type="button"><span class="pdf-button-icon" aria-hidden="true">↓</span><span>Exportar PDF</span></button>
+                </div>
                 <ul id="lista"></ul>
               </section>
-              <section class="painel spending-panel">
+              <section class="painel spending-panel" data-screens="orcamento">
                 <div class="spending-heading">
                   <h2>Renda utilizada</h2>
                   <div class="spending-actions">
-                    <button id="btnExportarPDF" class="pdf-button" type="button"><span class="pdf-button-icon" aria-hidden="true">↓</span><span>Exportar PDF</span></button>
                     <button id="btnRenda" class="link" type="button">Ajustar renda <span class="arrow-up" aria-hidden="true">→</span></button>
                   </div>
                 </div>
@@ -152,7 +151,7 @@
                 </div>
                 <div class="barra-fundo"><div id="usoBarra" class="barra-fill"></div></div>
               </section>
-              <section class="month-insight-panel" aria-live="polite">
+              <section class="month-insight-panel" data-screens="orcamento" aria-live="polite">
                 <div class="month-insight-heading">
                   <h2>Leitura do mês</h2>
                   <span class="insight-spark" aria-hidden="true">✳</span>
@@ -170,9 +169,18 @@
               </section>
             </div>
             <div class="entry-column">
-              <section class="painel transaction-panel" id="nova-transacao" tabindex="-1">
+              <aside class="painel home-shortcuts" data-screens="inicio" aria-labelledby="shortcutTitle">
+                <h2 id="shortcutTitle">Planejar o mês</h2>
+                <a href="#contas"><span><strong>Contas fixas</strong><small>O que se repete todo mês</small></span><span aria-hidden="true">›</span></a>
+                <a href="#orcamento"><span><strong>Orçamento</strong><small>Limites e gastos por categoria</small></span><span aria-hidden="true">›</span></a>
+              </aside>
+              <section class="painel detail-chart" data-screens="movimentacoes" aria-labelledby="weeklyTitle">
+                <h2 id="weeklyTitle">Despesas por semana</h2>
+                <ol id="expenseTrend" class="expense-trend" aria-label="Despesas agrupadas por semana do mês"></ol>
+              </section>
+              <section class="painel transaction-panel" id="nova-transacao" tabindex="-1" data-screens="nova-transacao">
                 <div class="section-heading">
-                  <h2>Nova transação</h2>
+                  <h2>Detalhes do lançamento</h2>
                   <span class="heading-mark" aria-hidden="true">＋</span>
                 </div>
                 <form id="form" class="transaction-form">
@@ -247,7 +255,7 @@
                 </form>
                 <p id="appError" class="form-error" role="alert" hidden></p>
               </section>
-              <section class="painel categories-panel">
+              <section class="painel categories-panel" data-screens="orcamento">
                 <div class="section-heading">
                   <h2>Despesas por categoria</h2>
                   <button id="btnCategorias" class="heading-mark category-settings-button" type="button" aria-label="Configurar categorias e limites" title="Configurar categorias e limites">Editar</button>
@@ -256,7 +264,7 @@
               </section>
             </div>
             <div class="planning-column">
-              <details class="panel recurring-panel" id="contas">
+              <details class="panel recurring-panel" id="contas" data-screens="contas">
                 <summary class="recurring-summary">
                   <span class="recurring-icon" aria-hidden="true">↻</span>
                   <span><strong>Contas fixas e recorrentes</strong><em>Cadastre e lance despesas que se repetem.</em></span>
@@ -276,7 +284,7 @@
                   <div id="listaContasFixas" class="recurring-list"></div>
                 </div>
               </details>
-              <details class="painel budget-guide-panel" id="orcamento" aria-labelledby="tituloDicas">
+              <details class="painel budget-guide-panel" id="orcamento" data-screens="orcamento" aria-labelledby="tituloDicas">
                 <summary class="budget-guide-summary">
                   <span class="budget-guide-summary-icon" aria-hidden="true">◎</span>
                   <span class="budget-guide-summary-copy">
@@ -379,6 +387,7 @@
   </aside>
   <script src="sync-storage.js"></script>
   <script src="script.js?v=6"></script>
+  <script src="panel.js?v=1"></script>
   <script src="pwa.js"></script>
   <script src="extras.js?v=2"></script>
   <script src="chatbot.js?v=2"></script>
