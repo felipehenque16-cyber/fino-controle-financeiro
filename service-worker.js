@@ -1,10 +1,11 @@
-const CACHE_NAME = "owlwise-app-v34";
+const CACHE_NAME = "owlwise-app-v35";
 const APP_FILES = [
   "./",
   "./index.html",
   "./theme.js?v=2",
-  "./style.css?v=10",
+  "./style.css?v=11",
   "./script.js?v=6",
+  "./panel.js?v=1",
   "./sync-storage.js",
   "./chatbot.js?v=2",
   "./cloud.js?v=2",
