@@ -1,20 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Panda do OwlWise</title>
   <defs>
-    <linearGradient id="night" x2="1" y2="1" gradientUnits="objectBoundingBox">
+    <linearGradient id="night" x2="1" y2="1">
       <stop stop-color="#294469"/>
       <stop offset="1" stop-color="#101c30"/>
     </linearGradient>
-    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#ffe1c1"/>
-      <stop offset=".56" stop-color="#e9a677"/>
-      <stop offset="1" stop-color="#ba6d43"/>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#fff0df"/>
+      <stop offset=".5" stop-color="#ffe9cf"/>
+      <stop offset="1" stop-color="#ffdab1"/>
     </linearGradient>
   </defs>
-  <rect id="tile" width="512" height="512" rx="112" fill="url(#night)"/>
-  <path fill="url(#copper)" d="M111 127q0-13 12-7l75 45a162 162 0 0 1 116 0l75-45q12-6 12 7l-10 89c12 21 18 46 18 73 0 64-62 116-153 116S103 353 103 289c0-27 6-52 18-73z"/>
-  <path fill="#172943" d="M144 234q42-30 86 4a48 48 0 0 1-46 54c-25 0-43-23-40-58Zm224 0q-42-30-86 4a48 48 0 0 0 46 54c25 0 43-23 40-58Z"/>
-  <circle cx="187" cy="252" r="16" fill="#fff0df"/><circle cx="325" cy="252" r="16" fill="#fff0df"/>
-  <circle cx="192" cy="250" r="7" fill="#172943"/><circle cx="320" cy="250" r="7" fill="#172943"/>
-  <path fill="#172943" d="m256 280 20 18-20 26-20-26z"/>
-  <path d="M206 344q19 10 33 11m34 0q14-1 33-11" fill="none" stroke="#a95836" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <rect width="512" height="512" rx="112" fill="url(#night)"/>
+  <g id="panda" fill="#0d1b2e">
+    <g stroke="#efa66e" stroke-width="12">
+      <circle cx="141" cy="163" r="56"/>
+      <circle cx="371" cy="163" r="56"/>
+    </g>
+    <path fill="url(#ivory)" d="M256 130c92 0 161 83 161 157s-76 120-161 120S95 361 95 287s69-157 161-157Z"/>
+    <path d="M127 278c0-31 36-70 67-70 22 0 36 14 36 35 0 31-40 68-71 68-20 0-32-13-32-33Z
+             M385 278c0-31-36-70-67-70-22 0-36 14-36 35 0 31 40 68 71 68 20 0 32-13 32-33Z"/>
+    <g fill="#fff0df">
+      <circle cx="198" cy="245" r="10"/>
+      <circle cx="314" cy="245" r="10"/>
+    </g>
+    <path d="M256 287c18 0 25 2 25 9 0 6-11 17-19 24q-6 5-12 0c-8-7-19-18-19-24 0-7 7-9 25-9Z"/>
+    <path d="M217 333c21 21 57 21 78 0" fill="none" stroke="#0d1b2e" stroke-width="12" stroke-linecap="round"/>
+  </g>
 </svg>

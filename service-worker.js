@@ -1,4 +1,4 @@
-const CACHE_NAME = "owlwise-app-v36";
+const CACHE_NAME = "owlwise-app-v37";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -12,12 +12,12 @@ const APP_FILES = [
   "./firebase-config.js",
   "./extras.js?v=2",
   "./pwa.js",
-  "./manifest.webmanifest?v=3",
-  "./icons/icon.svg?v=3",
-  "./icons/icon-192.png?v=3",
-  "./icons/icon-512.png?v=3",
-  "./icons/icon-maskable-512.png?v=3",
-  "./icons/apple-touch-icon.png?v=3",
+  "./manifest.webmanifest?v=4",
+  "./icons/icon.svg?v=4",
+  "./icons/icon-192.png?v=4",
+  "./icons/icon-512.png?v=4",
+  "./icons/icon-maskable-512.png?v=4",
+  "./icons/apple-touch-icon.png?v=4",
   "./icons/terry-chat-avatar.webp",
   "./icons/cea-pay.png?v=2",
 ];
